@@ -1,0 +1,100 @@
+:root {
+  --clinic-teal: #02616a;
+  --clinic-teal-dark: #014b52;
+  --clinic-teal-soft: #e4f2f3;
+  --clinic-teal-border: #b7d6d8;
+  --clinic-border: #d8e1e6;
+  --clinic-input-border: #aab4ba;
+
+  --bs-primary: #02616a;
+  --bs-primary-rgb: 2, 97, 106;
+  --bs-link-color: #02616a;
+  --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bs-body-bg: #f3f7fa;
+  --bs-body-color: #1f2328;
+}
+
+/* Navbar */
+.clinic-nav { padding-top: .9rem; padding-bottom: .9rem; }
+.clinic-nav .navbar-brand { color: var(--clinic-teal); font-weight: 700; font-size: 1.45rem; }
+.nav-pill { color: #1f2328; padding: .4rem .75rem !important; border-radius: 6px; font-weight: 500; }
+.nav-pill.active { background: var(--clinic-teal-soft); color: var(--clinic-teal); font-weight: 600; }
+
+/* Cards */
+.clinic-card {
+  background: #fff;
+  border: 1px solid var(--clinic-border);
+  border-radius: 20px;
+  padding: 1.5rem;
+}
+.dentist-box {
+  background: var(--clinic-teal-soft);
+  border: 1px solid var(--clinic-teal-border);
+  border-radius: 10px;
+  padding: 1rem;
+}
+.dentist-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--clinic-teal); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; font-size: .9rem;
+}
+
+/* Inputs */
+.form-control, .form-select {
+  border-color: var(--clinic-input-border);
+  border-radius: 8px;
+  padding: .65rem .9rem;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--clinic-teal);
+  box-shadow: 0 0 0 .2rem rgba(2, 97, 106, .2);
+}
+/* keep fields neutral when valid (no green ticks) */
+.was-validated .form-control:valid { border-color: var(--clinic-input-border); background-image: none; padding-right: .9rem; }
+.was-validated .form-select:valid { --bs-form-select-bg-icon: none; border-color: var(--clinic-input-border); padding-right: 2.25rem; }
+.was-validated .form-control:valid:focus, .was-validated .form-select:valid:focus {
+  border-color: var(--clinic-teal); box-shadow: 0 0 0 .2rem rgba(2, 97, 106, .2);
+}
+
+/* Buttons */
+.btn-primary {
+  --bs-btn-bg: #02616a; --bs-btn-border-color: #02616a;
+  --bs-btn-hover-bg: #014b52; --bs-btn-hover-border-color: #014b52;
+  --bs-btn-active-bg: #014146; --bs-btn-active-border-color: #014146;
+  border-radius: 8px;
+}
+.btn-confirm { padding: .8rem 1rem; font-size: 1.1rem; }
+
+/* Slots */
+.slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.slot-label {
+  display: block; text-align: center; cursor: pointer;
+  padding: .55rem 0; background: #fff; color: #1f2328;
+  border: 1px solid #3a3f44; border-radius: 6px;
+}
+.slot-label:hover { background: var(--clinic-teal-soft); }
+.btn-check:checked + .slot-label { background: var(--clinic-teal); border-color: var(--clinic-teal); color: #fff; }
+.btn-check:focus-visible + .slot-label { box-shadow: 0 0 0 .2rem rgba(2, 97, 106, .3); }
+.btn-check:disabled + .slot-label {
+  background: #c9c9c9; border-color: #c9c9c9; color: #4a4a4a;
+  text-decoration: line-through; cursor: not-allowed;
+}
+
+/* Legend */
+.legend-box { display: inline-block; width: 14px; height: 14px; border-radius: 2px; vertical-align: -2px; margin-right: .4rem; }
+.legend-available { border: 1.5px solid #3a3f44; background: #fff; }
+.legend-selected  { background: var(--clinic-teal); }
+.legend-booked    { background: #c9c9c9; }
+
+/* Password show/hide button */
+.input-group > .form-control { border-radius: 8px 0 0 8px; }
+.btn-toggle {
+  background: #fff;
+  border: 1px solid var(--clinic-input-border);
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  padding: 0 .9rem;
+  color: #4a4f55;
+}
+.btn-toggle:hover { color: var(--clinic-teal); }
