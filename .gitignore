@@ -1,0 +1,11 @@
+# Database credentials - never commit
+config/db.php
+
+# Editor and system files
+.vscode/
+.idea/
+Thumbs.db
+
+# Logs and temporary files
+*.log
+/tmp/
