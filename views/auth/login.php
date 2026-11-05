@@ -9,22 +9,24 @@
 
     <div class="clinic-card">
 
-      <!-- Shown later when the server rejects the credentials -->
-      <div id="loginError" class="alert alert-danger d-none" role="alert">
-        <i class="bi bi-exclamation-circle-fill"></i> Invalid username or password.
-      </div>
+      <?php if (!empty($loginFailed)): ?>
+        <div id="loginError" class="alert alert-danger" role="alert">
+          <i class="bi bi-exclamation-circle-fill"></i> Invalid username or password.
+        </div>
+      <?php endif; ?>
 
       <div id="loginSuccess" class="alert alert-success d-none" role="alert">
         <i class="bi bi-check-circle-fill"></i> All details are valid.
       </div>
 
-      <form id="loginForm" action="#" method="post" novalidate>
+      <form id="loginForm" action="" method="post" novalidate>
 
         <div class="mb-3">
           <label class="form-label" for="username">Username <span class="text-danger">*</span></label>
           <input type="text" id="username" name="username" class="form-control"
                  placeholder="Enter your username" required minlength="3" maxlength="50"
-                 autocomplete="username">
+                 autocomplete="username"
+                 value="<?= htmlspecialchars($_POST['username'] ?? '') ?>">
           <div class="invalid-feedback">Enter your username (at least 3 characters).</div>
         </div>
 

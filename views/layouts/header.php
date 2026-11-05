@@ -26,5 +26,8 @@
         <li class="nav-item"><a class="nav-link nav-pill <?= $activeNav === 'contact' ? 'active' : '' ?>" href="#">Contact us</a></li>
       </ul>
     </div>
+    <?php if (function_exists('isLoggedIn') && isLoggedIn()): ?>
+  <a class="nav-link" href="<?= BASE_URL ?>/logout.php">Log out</a>
+<?php endif; ?>
   </div>
 </nav>

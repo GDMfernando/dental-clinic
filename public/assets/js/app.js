@@ -60,11 +60,9 @@ if (form) {
 const loginForm = document.getElementById('loginForm');
 
 if (loginForm) {
-  const loginSuccess = document.getElementById('loginSuccess');
-  const loginError   = document.getElementById('loginError');
-  const pwInput      = document.getElementById('password');
-  const pwToggle     = document.getElementById('togglePassword');
-  const pwIcon       = document.getElementById('togglePasswordIcon');
+  const pwInput  = document.getElementById('password');
+  const pwToggle = document.getElementById('togglePassword');
+  const pwIcon   = document.getElementById('togglePasswordIcon');
 
   // show / hide password
   pwToggle.addEventListener('click', () => {
@@ -74,19 +72,14 @@ if (loginForm) {
     pwToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
   });
 
+  // Block the submit only when the form is invalid.
+  // A valid form is sent to PHP (public/login.php) for the real check.
   loginForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    loginSuccess.classList.add('d-none');
-    loginError.classList.add('d-none');
-    loginForm.classList.add('was-validated');
-
     if (!loginForm.checkValidity()) {
+      e.preventDefault();
+      e.stopPropagation();
       loginForm.querySelector(':invalid').focus();
-      return;
     }
-
-    loginSuccess.classList.remove('d-none');
-    // later: post to the server; on failure show #loginError, on success go to the queue page
+    loginForm.classList.add('was-validated');
   });
 }
