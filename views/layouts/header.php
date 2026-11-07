@@ -1,4 +1,10 @@
-<?php $pageTitle = $pageTitle ?? 'Dental Clinic'; $activeNav = $activeNav ?? ''; ?>
+<?php
+// Loads the session helpers on every page, so the nav knows who is logged in
+require_once __DIR__ . '/../../config/auth.php';
+
+$pageTitle = $pageTitle ?? 'Dental Clinic';
+$activeNav = $activeNav ?? '';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,13 +27,26 @@
     </button>
     <div class="collapse navbar-collapse justify-content-end" id="mainNav">
       <ul class="navbar-nav gap-1">
-        <li class="nav-item"><a class="nav-link nav-pill <?= $activeNav === 'home' ? 'active' : '' ?>" href="#">Home</a></li>
-        <li class="nav-item"><a class="nav-link nav-pill <?= $activeNav === 'book' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php">Book appointment</a></li>
-        <li class="nav-item"><a class="nav-link nav-pill <?= $activeNav === 'contact' ? 'active' : '' ?>" href="#">Contact us</a></li>
+        <li class="nav-item">
+          <a class="nav-link nav-pill <?= $activeNav === 'book' ? 'active' : '' ?>"
+             href="<?= BASE_URL ?>/index.php">Book appointment</a>
+        </li>
+
+        <?php if (isLoggedIn()): ?>
+          <li class="nav-item">
+            <a class="nav-link nav-pill <?= $activeNav === 'dashboard' ? 'active' : '' ?>"
+               href="<?= BASE_URL ?>/<?= $_SESSION['role'] === 'admin' ? 'admin' : 'staff' ?>/index.php">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-pill" href="<?= BASE_URL ?>/logout.php">Log out</a>
+          </li>
+        <?php else: ?>
+          <li class="nav-item">
+            <a class="nav-link nav-pill <?= $activeNav === 'login' ? 'active' : '' ?>"
+               href="<?= BASE_URL ?>/login.php">Staff login</a>
+          </li>
+        <?php endif; ?>
       </ul>
     </div>
-    <?php if (function_exists('isLoggedIn') && isLoggedIn()): ?>
-  <a class="nav-link" href="<?= BASE_URL ?>/logout.php">Log out</a>
-<?php endif; ?>
   </div>
 </nav>

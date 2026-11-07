@@ -3,7 +3,10 @@
   <h1>Staff Dashboard</h1>
   <p>Welcome, <?= htmlspecialchars($fullName) ?></p>
 
-  <a href="../logout.php" class="btn btn-outline-secondary">Log out</a>
-  <a href="availability.php" class="btn btn-primary">Availability</a>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="queue.php" class="btn btn-primary">Queue</a>
+    <a href="availability.php" class="btn btn-primary">Availability</a>
+    <a href="../logout.php" class="btn btn-outline-secondary">Log out</a>
+  </div>
 </main>
 <?php include VIEW_PATH . '/layouts/footer.php'; ?>
