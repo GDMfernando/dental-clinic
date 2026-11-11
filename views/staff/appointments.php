@@ -12,10 +12,6 @@ include VIEW_PATH . '/layouts/header.php';
     <p class="text-muted mb-0">All booked appointments.</p>
   </div>
 
-  <div class="alert alert-info" role="alert">
-    Sample data. This page is not connected to the database yet.
-  </div>
-
   <div class="clinic-card p-0 overflow-hidden">
     <div class="table-responsive">
       <table class="table align-middle mb-0">

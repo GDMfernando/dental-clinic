@@ -31,10 +31,6 @@ include VIEW_PATH . '/layouts/header.php';
         </div>
     </div>
 
-    <div class="alert alert-info" role="alert">
-        Sample data. The session filter and queue actions are not connected to the database yet.
-    </div>
-
     <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
         <span class="fw-semibold me-1">Dentist status</span>
         <button type="button" class="btn btn-sm rounded-pill <?= $dentistStatus === 'arrived' ? 'btn-primary' : 'btn-outline-secondary' ?>" disabled>Arrived</button>

@@ -1,7 +1,6 @@
 <?php $pageTitle = 'Add User'; include VIEW_PATH . '/layouts/header.php'; ?>
 <main class="container-xxl px-4 py-5">
   <div class="mx-auto" style="max-width: 440px;">
-<a href="index.php" class="btn btn-outline-secondary btn-sm mb-3">Back to dashboard</a>
     <div class="text-center mb-4">
       <h1 class="h2 fw-bold mb-1">Add user</h1>
       <p class="text-muted mb-0">Create a staff or admin account.</p>
