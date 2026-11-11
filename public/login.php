@@ -5,7 +5,7 @@ require_once __DIR__ . '/../config/auth.php';
 
 // Already logged in: go straight to the right page
 if (isLoggedIn()) {
-    header('Location: ' . ($_SESSION['role'] === 'admin' ? 'admin/index.php' : 'staff/index.php'));
+    header('Location: ' . BASE_URL . '/' . ($_SESSION['role'] === 'admin' ? 'admin' : 'staff') . '/index.php');
     exit;
 }
 
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['full_name'] = $user['full_name'];
             $_SESSION['role']      = $user['role'];
 
-            header('Location: ' . ($user['role'] === 'admin' ? 'admin/index.php' : 'staff/index.php'));
+            header('Location: ' . BASE_URL . '/' . ($user['role'] === 'admin' ? 'admin' : 'staff') . '/index.php');
             exit;
         }
     }

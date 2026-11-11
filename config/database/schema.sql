@@ -7,6 +7,7 @@ USE dental_clinic;
 -- 1. Staff and admin login accounts
 CREATE TABLE users (
   user_id       INT AUTO_INCREMENT PRIMARY KEY,
+  full_name     VARCHAR(100) NOT NULL,
   username      VARCHAR(50)  NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   email         VARCHAR(255) NOT NULL UNIQUE,

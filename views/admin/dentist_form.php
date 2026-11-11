@@ -56,19 +56,16 @@
 </main>
 
 <script>
-  // Browser-side validation. Wrapped in a function so its variable names
-  // cannot clash with the ones in app.js.
-  (function () {
-    const dentistForm = document.getElementById('dentistForm');
+  // Browser-side validation for the dentist form.
+  const dentistForm = document.getElementById('dentistForm');
 
-    dentistForm.addEventListener('submit', function (event) {
-      if (!dentistForm.checkValidity()) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-      dentistForm.classList.add('was-validated');
-    });
-  })();
+  dentistForm.addEventListener('submit', function (event) {
+    if (!dentistForm.checkValidity()) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    dentistForm.classList.add('was-validated');
+  });
 </script>
 
 <?php include VIEW_PATH . '/layouts/footer.php'; ?>

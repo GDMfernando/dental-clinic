@@ -97,38 +97,53 @@
 </main>
 
 <script>
-  // Browser-side validation, wrapped in a function so its variable names
-  // cannot clash with the ones in app.js.
-  (function () {
-    const addUserForm = document.getElementById('addUserForm');
-    const pass        = document.getElementById('password');
-    const confirmPass = document.getElementById('confirm_password');
+  // Browser-side validation for the Add user form.
+  // The variable names are unique, so they do not clash with app.js.
+  const addUserForm = document.getElementById('addUserForm');
+  const passwordInput = document.getElementById('password');
+  const confirmInput = document.getElementById('confirm_password');
 
-    function checkMatch() {
-      confirmPass.setCustomValidity(pass.value === confirmPass.value ? '' : 'Passwords do not match');
+  // Mark the confirm field invalid when the two passwords differ
+  function checkMatch() {
+    if (passwordInput.value === confirmInput.value) {
+      confirmInput.setCustomValidity('');
+    } else {
+      confirmInput.setCustomValidity('Passwords do not match');
     }
-    pass.addEventListener('input', checkMatch);
-    confirmPass.addEventListener('input', checkMatch);
+  }
 
-    addUserForm.addEventListener('submit', function (event) {
-      checkMatch();
-      if (!addUserForm.checkValidity()) {
-        event.preventDefault();
-        event.stopPropagation();
+  passwordInput.addEventListener('input', checkMatch);
+  confirmInput.addEventListener('input', checkMatch);
+
+  // Block the submit only when the form is invalid
+  addUserForm.addEventListener('submit', function (event) {
+    checkMatch();
+    if (!addUserForm.checkValidity()) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    addUserForm.classList.add('was-validated');
+  });
+
+  // Show / hide password button
+  function setupToggle(button) {
+    button.addEventListener('click', function () {
+      const input = document.getElementById(button.getAttribute('data-toggle-password'));
+      const icon = button.querySelector('i');
+
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'bi bi-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'bi bi-eye';
       }
-      addUserForm.classList.add('was-validated');
     });
+  }
 
-    // Show / hide password buttons
-    document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        const input = document.getElementById(btn.dataset.togglePassword);
-        const icon  = btn.querySelector('i');
-        const show  = input.type === 'password';
-        input.type = show ? 'text' : 'password';
-        icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
-      });
-    });
-  })();
+  const toggleButtons = document.querySelectorAll('[data-toggle-password]');
+  for (let i = 0; i < toggleButtons.length; i++) {
+    setupToggle(toggleButtons[i]);
+  }
 </script>
 <?php include VIEW_PATH . '/layouts/footer.php'; ?>

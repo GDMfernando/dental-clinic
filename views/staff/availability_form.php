@@ -109,29 +109,31 @@ include VIEW_PATH . '/layouts/header.php';
 </main>
 
 <script>
-  // Browser-side validation, wrapped in a function so its variable names
-  // cannot clash with the ones in app.js.
-  (function () {
-    const availabilityForm = document.getElementById('availabilityForm');
-    const startInput = document.getElementById('start_time');
-    const endInput   = document.getElementById('end_time');
+  // Browser-side validation for the availability form.
+  const availabilityForm = document.getElementById('availabilityForm');
+  const startInput = document.getElementById('start_time');
+  const endInput = document.getElementById('end_time');
 
-    function checkTimes() {
-      const bad = startInput.value && endInput.value && endInput.value <= startInput.value;
-      endInput.setCustomValidity(bad ? 'End must be later than start' : '');
+  // Mark the end time invalid when it is not later than the start time
+  function checkTimes() {
+    if (startInput.value !== '' && endInput.value !== '' && endInput.value <= startInput.value) {
+      endInput.setCustomValidity('End must be later than start');
+    } else {
+      endInput.setCustomValidity('');
     }
-    startInput.addEventListener('input', checkTimes);
-    endInput.addEventListener('input', checkTimes);
+  }
 
-    availabilityForm.addEventListener('submit', function (event) {
-      checkTimes();
-      if (!availabilityForm.checkValidity()) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-      availabilityForm.classList.add('was-validated');
-    });
-  })();
+  startInput.addEventListener('input', checkTimes);
+  endInput.addEventListener('input', checkTimes);
+
+  availabilityForm.addEventListener('submit', function (event) {
+    checkTimes();
+    if (!availabilityForm.checkValidity()) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    availabilityForm.classList.add('was-validated');
+  });
 </script>
 
 <?php include VIEW_PATH . '/layouts/footer.php'; ?>
