@@ -10,10 +10,7 @@ include VIEW_PATH . '/layouts/header.php';
 
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h2 fw-bold mb-0">Dentist availability</h1>
-    <div>
-      <a href="index.php" class="btn btn-outline-secondary">Dashboard</a>
       <a href="availability_form.php" class="btn btn-primary">Add availability</a>
-    </div>
   </div>
 
   <?php if ($flash): ?>

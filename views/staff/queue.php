@@ -21,7 +21,7 @@ include VIEW_PATH . '/layouts/header.php';
             <p class="text-muted mb-0"><?= htmlspecialchars($dentistName) ?> &middot; <?= htmlspecialchars($queueDate) ?></p>
         </div>
         <div class="d-flex gap-2">
-            <select class="form-select" aria-label="Session" disabled>
+            <select class="custom-select" aria-label="Session" >
                 <option <?= $session === 'Morning' ? 'selected' : '' ?>>Session: Morning</option>
                 <option <?= $session === 'Evening' ? 'selected' : '' ?>>Session: Evening</option>
             </select>
