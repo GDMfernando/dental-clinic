@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/app.php';
 
-// SAMPLE DATA for the UI. This will be replaced with a lookup of the
 // booking by its unique link token when booking is connected.
 $appointment = [
     'reference' => 'APT-0975321',

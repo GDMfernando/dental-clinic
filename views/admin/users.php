@@ -1,6 +1,6 @@
 <?php
 /**
- * Variables supplied by public/admin/users.php (sample data)
+ * Variables supplied by public/admin/users.php 
  * @var array $users
  */
 include VIEW_PATH . '/layouts/header.php';

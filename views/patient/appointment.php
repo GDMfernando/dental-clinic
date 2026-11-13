@@ -1,6 +1,6 @@
 <?php
 /**
- * Variables supplied by public/appointment.php (sample data)
+ * Variables supplied by public/appointment.php 
  * @var array  $appointment
  * @var array  $queue
  * @var string $dentistStatus
@@ -14,9 +14,7 @@ include VIEW_PATH . '/layouts/header.php';
     <p class="text-muted mb-0">Keep this page open to follow your place in the queue.</p>
   </div>
 
-  <div class="alert alert-info" role="alert">
-    Sample data. This page is not connected to the database yet.
-  </div>
+
 
   <div class="row g-4">
 

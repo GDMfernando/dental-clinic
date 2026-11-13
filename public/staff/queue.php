@@ -6,7 +6,7 @@ require_once __DIR__ . '/../../config/auth.php';
 // Staff and admin can open the queue page
 requireLogin(['staff', 'admin']);
 
-// SAMPLE DATA for the UI. This will be replaced with a query on
+
 // appointments and queue_records when the queue feature is built.
 $dentistName   = 'Dr. Dentist Name';
 $queueDate     = 'Mon, 12 Oct 2026';

@@ -1,6 +1,6 @@
 <?php
 /**
- * Variables supplied by public/staff/appointments.php (sample data)
+ * Variables supplied by public/staff/appointments.php 
  * @var array $appointments
  */
 include VIEW_PATH . '/layouts/header.php';

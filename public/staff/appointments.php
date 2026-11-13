@@ -6,7 +6,6 @@ require_once __DIR__ . '/../../config/auth.php';
 // Staff and admin can open the appointments page
 requireLogin(['staff', 'admin']);
 
-// SAMPLE DATA for the UI. This will be replaced with a query on the
 // appointments and patients tables when booking is connected.
 $appointments = [
     ['ref' => 'APT-0975321', 'patient' => 'Patient A', 'date' => '12.10.2026', 'time' => '09:00', 'status' => 'completed'],

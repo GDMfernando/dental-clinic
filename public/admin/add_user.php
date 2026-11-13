@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errors) {
-        // Hash the password before storing it
+        // Hash password stored in the database
         $hash = password_hash($password, PASSWORD_DEFAULT);
 
         try {

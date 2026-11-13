@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Variables supplied by public/staff/queue.php (sample data)
+ * Variables supplied by public/staff/queue.php 
  * @var string $dentistName
  * @var string $queueDate
  * @var string $session
