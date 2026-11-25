@@ -32,6 +32,8 @@ CREATE TABLE dentists (
   email          VARCHAR(255)
 ) ENGINE=InnoDB;
 
+ALTER TABLE dentists ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1;
+
 -- 4. Dentist availability and time slots
 CREATE TABLE dentist_availability (
   availability_id INT AUTO_INCREMENT PRIMARY KEY,

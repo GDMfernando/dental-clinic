@@ -37,6 +37,7 @@ $rows = $pdo->query(
             a.slot_duration, a.status, d.full_name
      FROM dentist_availability a
      JOIN dentists d ON d.dentist_id = a.dentist_id
+     WHERE d.is_active = 1
      ORDER BY a.`date`, a.start_time'
 )->fetchAll();
 

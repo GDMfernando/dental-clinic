@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Variables supplied by public/admin/users.php 
  * @var array $users
@@ -43,7 +44,11 @@ include VIEW_PATH . '/layouts/header.php';
               </td>
               <td class="text-end">
                 <button type="button" class="btn btn-sm btn-outline-primary" disabled>Edit</button>
-                <button type="button" class="btn btn-sm btn-outline-danger" disabled>Delete</button>
+                <?php if ($row['role'] === 'admin'): ?>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" disabled>Delete</button>
+                <?php else: ?>
+                  <button type="button" class="btn btn-sm btn-outline-danger">Delete</button>
+                <?php endif; ?>
               </td>
             </tr>
           <?php endforeach; ?>

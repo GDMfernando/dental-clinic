@@ -1,8 +1,11 @@
 <?php
+
 /**
  * Variables supplied by public/admin/dentists.php
  * @var array      $dentists
  * @var array|null $flash
+ * @var bool $showInactive
+* @var bool $showActive
  */
 include VIEW_PATH . '/layouts/header.php';
 ?>
@@ -12,7 +15,23 @@ include VIEW_PATH . '/layouts/header.php';
     <h1 class="h2 fw-bold mb-0">Dentists</h1>
     <a href="dentist_form.php" class="btn btn-primary">Add dentist</a>
   </div>
+ <form method="get" action="dentists.php" class="d-flex align-items-center gap-3 mb-3">
+  <input type="hidden" name="filter" value="1">
 
+  <div class="form-check">
+    <input class="form-check-input" type="checkbox" name="active" id="fActive"
+           <?= $showActive ? 'checked' : '' ?>>
+    <label class="form-check-label" for="fActive">Active</label>
+  </div>
+
+  <div class="form-check">
+    <input class="form-check-input" type="checkbox" name="inactive" id="fInactive"
+           <?= $showInactive ? 'checked' : '' ?>>
+    <label class="form-check-label" for="fInactive">Inactive</label>
+  </div>
+
+  <button type="submit" class="btn btn-sm btn-outline-secondary">Apply</button>
+</form>
   <?php if ($flash): ?>
     <div class="alert alert-<?= htmlspecialchars($flash['type']) ?>" role="alert">
       <?= htmlspecialchars($flash['msg']) ?>
@@ -21,7 +40,7 @@ include VIEW_PATH . '/layouts/header.php';
 
   <div class="clinic-card">
     <?php if (!$dentists): ?>
-      <p class="text-muted mb-0">No dentists added yet.</p>
+      <p class="text-muted mb-0">No dentists match this filter.</p>
     <?php else: ?>
       <div class="table-responsive">
         <table class="table align-middle mb-0">
@@ -30,6 +49,7 @@ include VIEW_PATH . '/layouts/header.php';
               <th>Name</th>
               <th>Contact number</th>
               <th>Email</th>
+              <th>Status</th>
               <th class="text-end">Actions</th>
             </tr>
           </thead>
@@ -39,14 +59,27 @@ include VIEW_PATH . '/layouts/header.php';
                 <td><?= htmlspecialchars($d['full_name']) ?></td>
                 <td><?= htmlspecialchars((string) $d['contact_number']) ?></td>
                 <td><?= htmlspecialchars((string) $d['email']) ?></td>
+                <td>
+  <?php if ($d['is_active'] == 1): ?>
+    <span class="badge rounded-pill text-bg-success">Active</span>
+  <?php else: ?>
+    <span class="badge rounded-pill text-bg-secondary">Inactive</span>
+  <?php endif; ?>
+</td>
                 <td class="text-end">
                   <a href="dentist_form.php?id=<?= (int) $d['dentist_id'] ?>"
-                     class="btn btn-sm btn-outline-primary">Edit</a>
+                    class="btn btn-sm btn-outline-primary">Edit</a>
 
-                  <form method="post" action="dentists.php" class="d-inline"
-                        onsubmit="return confirm('Delete this dentist?');">
-                    <input type="hidden" name="delete_id" value="<?= (int) $d['dentist_id'] ?>">
-                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  <form method="post" action="dentists.php" class="d-inline">
+                    <input type="hidden" name="dentist_id" value="<?= (int) $d['dentist_id'] ?>">
+                    <?php if ($d['is_active'] == 1): ?>
+                      <input type="hidden" name="do" value="deactivate">
+                      <button type="submit" class="btn btn-sm btn-outline-danger"
+                        onclick="return confirm('Deactivate this dentist? Past appointment history will be kept.');">Deactivate</button>
+                    <?php else: ?>
+                      <input type="hidden" name="do" value="restore">
+                      <button type="submit" class="btn btn-sm btn-outline-success">Restore</button>
+                    <?php endif; ?>
                   </form>
                 </td>
               </tr>

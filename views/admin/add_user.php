@@ -89,9 +89,7 @@
         <button class="btn btn-primary btn-confirm w-100" type="submit">Create user</button>
       </form>
     </div>
-        <p class="text-center mt-3 mb-0">
-      <a href="index.php" class="btn btn-outline-secondary btn-sm">Back to dashboard</a>
-    </p>
+   
   </div>
 </main>
 

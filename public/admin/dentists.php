@@ -6,29 +6,32 @@ require_once __DIR__ . '/../../config/auth.php';
 // Only a logged-in admin can manage dentists
 requireLogin(['admin']);
 
-// Delete (sent by POST from the list page)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
-    $id = (int) $_POST['delete_id'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dentist_id'])) {
+    $id = (int) $_POST['dentist_id'];
 
-    try {
-        $stmt = $pdo->prepare('DELETE FROM dentists WHERE dentist_id = ?');
+    if ($_POST['do'] == 'deactivate') {
+        // refuse if there are upcoming appointments that are not cancelled
+        $stmt = $pdo->prepare(
+            "SELECT COUNT(*) FROM appointments
+             WHERE dentist_id = ? AND appointment_date >= CURDATE() AND status <> 'cancelled'"
+        );
         $stmt->execute([$id]);
 
-        $_SESSION['flash'] = $stmt->rowCount() > 0
-            ? ['type' => 'success', 'msg' => 'Dentist deleted.']
-            : ['type' => 'danger',  'msg' => 'Dentist not found.'];
-    } catch (PDOException $e) {
-        if ($e->getCode() === '23000') {
-            // Foreign key: the dentist still has appointments
+        if ($stmt->fetchColumn() > 0) {
             $_SESSION['flash'] = ['type' => 'danger',
-                'msg' => 'Cannot delete this dentist because they have appointments.'];
+                'msg' => 'This dentist has upcoming appointments. Cancel or move them first.'];
         } else {
-            error_log($e->getMessage());
-            $_SESSION['flash'] = ['type' => 'danger', 'msg' => 'Could not delete the dentist.'];
+            $stmt = $pdo->prepare('UPDATE dentists SET is_active = 0 WHERE dentist_id = ?');
+            $stmt->execute([$id]);
+            $_SESSION['flash'] = ['type' => 'success',
+                'msg' => 'Dentist removed. Past appointment history is kept.'];
         }
+    } elseif ($_POST['do'] == 'restore') {
+        $stmt = $pdo->prepare('UPDATE dentists SET is_active = 1 WHERE dentist_id = ?');
+        $stmt->execute([$id]);
+        $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Dentist restored.'];
     }
 
-    // Redirect so a page refresh does not repeat the delete
     header('Location: dentists.php');
     exit;
 }
@@ -37,11 +40,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
 
-// Read: all dentists
-$dentists = $pdo->query(
-    'SELECT dentist_id, full_name, contact_number, email
-     FROM dentists ORDER BY full_name'
-)->fetchAll();
+// Filter: both boxes ticked by default, so the full list shows first
+$filtered     = isset($_GET['filter']);
+$showActive   = !$filtered || isset($_GET['active']);
+$showInactive = !$filtered || isset($_GET['inactive']);
+
+$dentists = [];
+$where = [];
+if ($showActive)   { $where[] = 'is_active = 1'; }
+if ($showInactive) { $where[] = 'is_active = 0'; }
+
+if ($where) {
+    $sql = 'SELECT dentist_id, full_name, contact_number, email, is_active
+            FROM dentists
+            WHERE ' . implode(' OR ', $where) . '
+            ORDER BY is_active DESC, full_name';
+    $dentists = $pdo->query($sql)->fetchAll();
+}
 
 $pageTitle = 'Dentists';
 require VIEW_PATH . '/admin/dentists.php';
