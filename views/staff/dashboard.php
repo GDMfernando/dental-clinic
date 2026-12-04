@@ -159,9 +159,9 @@ include VIEW_PATH . '/layouts/header.php';
     </div>
 
     <div class="col-12 col-md-4">
-      <a href="<?= BASE_URL ?>/staff/availability.php" class="clinic-card d-block text-center text-decoration-none h-100">
+      <a href="<?= BASE_URL ?>/admin/dentists.php" class="clinic-card d-block text-center text-decoration-none h-100">
         <i class="bi bi-clock fs-1" style="color:#0E7C86;"></i>
-        <div class="fw-semibold mt-2">Availability</div>
+        <div class="fw-semibold mt-2">Dentists and availability</div>
         <div class="text-muted small">Dates, sessions and slots</div>
       </a>
     </div>

@@ -8,7 +8,7 @@ requireLogin(['staff', 'admin']);
 
 // Delete (sent by POST from the list page)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
-    $id = (int) $_POST['delete_id'];
+    $dentistId = (int) ($_POST['dentist_id'] ?? 0);
 
     try {
         $stmt = $pdo->prepare('DELETE FROM dentist_availability WHERE availability_id = ?');
@@ -23,7 +23,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
     }
 
     // Redirect so a page refresh does not repeat the delete
-    header('Location: availability.php');
+    header('Location: availability.php?dentist_id=' . $dentistId);
+    exit;
+}
+
+// Which dentist's availability to show
+$dentistId = (int) ($_GET['dentist_id'] ?? 0);
+
+$stmt = $pdo->prepare('SELECT dentist_id, full_name FROM dentists WHERE dentist_id = ?');
+$stmt->execute([$dentistId]);
+$dentist = $stmt->fetch();
+
+if (!$dentist) {
+    $_SESSION['flash'] = ['type' => 'danger', 'msg' => 'Please choose a dentist first.'];
+    header('Location: ../admin/dentists.php');
     exit;
 }
 
@@ -32,14 +45,15 @@ $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
 
 // Read: all availability rows with the dentist's name
-$rows = $pdo->query(
-    'SELECT a.availability_id, a.`date`, a.session, a.start_time, a.end_time,
-            a.slot_duration, a.status, d.full_name
-     FROM dentist_availability a
-     JOIN dentists d ON d.dentist_id = a.dentist_id
-     WHERE d.is_active = 1
-     ORDER BY a.`date`, a.start_time'
-)->fetchAll();
+$stmt = $pdo->prepare(
+    'SELECT availability_id, `date`, session, start_time, end_time, slot_duration, status
+     FROM dentist_availability
+     WHERE dentist_id = ?
+     ORDER BY `date`, start_time'
+);
+$stmt->execute([$dentistId]);
+$rows = $stmt->fetchAll();
 
 $pageTitle = 'Dentist Availability';
+$activeNav = 'dentists';
 require VIEW_PATH . '/staff/availability.php';

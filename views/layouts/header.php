@@ -77,9 +77,7 @@ if (isLoggedIn()) {
                 <li class="nav-item">
                   <a class="nav-link nav-pill <?= navActive(['dentists.php', 'dentist_form.php']) ?>" href="<?= BASE_URL ?>/admin/dentists.php">Dentists</a>
                 </li>
-                <li class="nav-item">
-                  <a class="nav-link nav-pill <?= navActive(['availability.php', 'availability_form.php']) ?>" href="<?= BASE_URL ?>/staff/availability.php">Availability</a>
-                </li>
+            
                 <li class="nav-item">
                   <a class="nav-link nav-pill <?php if ($activeNav == 'users') {
                                                 echo 'active';
@@ -89,7 +87,7 @@ if (isLoggedIn()) {
               <?php else: ?>
 
                 <li class="nav-item">
-                  <a class="nav-link nav-pill <?= navActive(['availability.php', 'availability_form.php']) ?>" href="<?= BASE_URL ?>/staff/availability.php">Dentist</a>
+                  <a class="nav-link nav-pill <?= navActive(['dentists.php', 'availability_form.php']) ?>" href="<?= BASE_URL ?>/admin/dentists.php">Dentist</a>
                 </li>
 
               <?php endif; ?>

@@ -9,7 +9,6 @@ requireLogin(['staff', 'admin']);
 $errors = [];
 $editId = isset($_GET['id']) ? (int) $_GET['id'] : 0;   // 0 means "add new"
 $old    = [
-    'dentist_id'    => '',
     'date'          => '',
     'session'       => 'morning',
     'start_time'    => '',
@@ -18,10 +17,17 @@ $old    = [
     'status'        => 'available',
 ];
 
+$dentistId = (int) ($_GET['dentist_id'] ?? 0);
 // Dentists for the dropdown
-$dentists = $pdo->query(
-    'SELECT dentist_id, full_name FROM dentists ORDER BY full_name'
-)->fetchAll();
+$stmt = $pdo->prepare('SELECT dentist_id, full_name FROM dentists WHERE dentist_id = ? AND is_active = 1');
+$stmt->execute([$dentistId]);
+$dentist = $stmt->fetch();
+
+if (!$dentist) {
+    $_SESSION['flash'] = ['type' => 'danger', 'msg' => 'Please choose an active dentist first.'];
+    header('Location: ../admin/dentists.php');
+    exit;
+}
 
 // Update mode: load the existing row into the form
 if ($editId > 0 && $_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -52,12 +58,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $editId = (int) ($_POST['availability_id'] ?? 0);
     foreach (array_keys($old) as $key) {
         $old[$key] = trim($_POST[$key] ?? '');
-    }
-
-    // Server-side validation
-    $dentistIds = array_column($dentists, 'dentist_id');
-    if (!in_array((int) $old['dentist_id'], array_map('intval', $dentistIds), true)) {
-        $errors[] = 'Choose a dentist.';
     }
 
     $d = DateTime::createFromFormat('Y-m-d', $old['date']);

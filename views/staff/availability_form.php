@@ -3,7 +3,7 @@
  * Variables supplied by public/staff/availability_form.php
  * @var array $errors
  * @var array $old
- * @var array $dentists
+ * @var array $dentist
  * @var int   $editId
  */
 include VIEW_PATH . '/layouts/header.php';
@@ -13,7 +13,7 @@ include VIEW_PATH . '/layouts/header.php';
 
     <div class="text-center mb-4">
       <h1 class="h2 fw-bold mb-1"><?= $editId > 0 ? 'Edit availability' : 'Add availability' ?></h1>
-      <p class="text-muted mb-0">Set when a dentist is available.</p>
+      <p class="text-muted mb-0"><?= htmlspecialchars($dentist['full_name']) ?></p>
     </div>
 
     <div class="clinic-card">
@@ -26,28 +26,11 @@ include VIEW_PATH . '/layouts/header.php';
         </div>
       <?php endif; ?>
 
-      <?php if (!$dentists): ?>
-        <div class="alert alert-warning" role="alert">
-          No dentists exist yet. An admin must add a dentist first.
-        </div>
-      <?php endif; ?>
+ 
 
       <form id="availabilityForm" action="" method="post" novalidate>
         <input type="hidden" name="availability_id" value="<?= (int) $editId ?>">
-
-        <div class="mb-3">
-          <label class="form-label" for="dentist_id">Dentist <span class="text-danger">*</span></label>
-          <select id="dentist_id" name="dentist_id" class="form-select" required>
-            <option value="">Select a dentist</option>
-            <?php foreach ($dentists as $d): ?>
-              <option value="<?= (int) $d['dentist_id'] ?>"
-                <?= (string) $d['dentist_id'] === $old['dentist_id'] ? 'selected' : '' ?>>
-                <?= htmlspecialchars($d['full_name']) ?>
-              </option>
-            <?php endforeach; ?>
-          </select>
-          <div class="invalid-feedback">Choose a dentist.</div>
-        </div>
+<input type="hidden" name="dentist_id" value="<?= (int) $dentist['dentist_id'] ?>">
 
         <div class="mb-3">
           <label class="form-label" for="date">Date <span class="text-danger">*</span></label>
@@ -102,7 +85,7 @@ include VIEW_PATH . '/layouts/header.php';
         <button class="btn btn-primary btn-confirm w-100" type="submit">
           <?= $editId > 0 ? 'Save changes' : 'Add availability' ?>
         </button>
-        <a href="availability.php" class="btn btn-outline-secondary w-100 mt-2">Cancel</a>
+        <a href="availability.php?dentist_id=<?= (int) $dentist['dentist_id'] ?>" class="btn btn-outline-secondary w-100 mt-2">Cancel</a>
       </form>
     </div>
   </div>

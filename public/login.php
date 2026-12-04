@@ -31,11 +31,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['full_name'] = $user['full_name'];
             $_SESSION['role']      = $user['role'];
 
+            if (isset($_POST['api'])) {
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'success' => true,
+                    'message' => 'Login successful',
+                    'role'    => $user['role']
+                ]);
+                exit;
+            }
             header('Location: ' . BASE_URL . '/' . ($user['role'] === 'admin' ? 'admin' : 'staff') . '/index.php');
             exit;
         }
     }
 
+    if (isset($_POST['api'])) {
+        header('Content-Type: application/json');
+        http_response_code(401);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Invalid username or password'
+        ]);
+        exit;
+    }
     // Same message for every failure, so it does not reveal which part was wrong
     $loginFailed = true;
 }

@@ -3,16 +3,18 @@
  * Variables supplied by public/staff/availability.php
  * @var array      $rows
  * @var array|null $flash
+ * @var array $dentist
  */
 include VIEW_PATH . '/layouts/header.php';
 ?>
 <main class="container-xxl px-4 py-5">
 
   <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h2 fw-bold mb-0">Dentist availability</h1>
-      <a href="availability_form.php" class="btn btn-primary">Add availability</a>
-  </div>
+    <h1 class="h2 fw-bold mb-0"><?= htmlspecialchars($dentist['full_name']) ?></h1>
 
+      <a href="availability_form.php?dentist_id=<?= (int) $dentist['dentist_id'] ?>" class="btn btn-primary">Add availability</a>
+  </div>
+<p class="text-muted mb-0">Availability and time slots</p>
   <?php if ($flash): ?>
     <div class="alert alert-<?= htmlspecialchars($flash['type']) ?>" role="alert">
       <?= htmlspecialchars($flash['msg']) ?>
@@ -27,7 +29,6 @@ include VIEW_PATH . '/layouts/header.php';
         <table class="table align-middle mb-0">
           <thead>
             <tr>
-              <th>Dentist</th>
               <th>Date</th>
               <th>Session</th>
               <th>Start</th>
@@ -40,7 +41,6 @@ include VIEW_PATH . '/layouts/header.php';
           <tbody>
             <?php foreach ($rows as $r): ?>
               <tr>
-                <td><?= htmlspecialchars($r['full_name']) ?></td>
                 <td><?= htmlspecialchars(date('d M Y', strtotime($r['date']))) ?></td>
                 <td><?= htmlspecialchars(ucfirst($r['session'])) ?></td>
                 <td><?= htmlspecialchars(substr($r['start_time'], 0, 5)) ?></td>
@@ -54,12 +54,12 @@ include VIEW_PATH . '/layouts/header.php';
                   <?php endif; ?>
                 </td>
                 <td class="text-end">
-                  <a href="availability_form.php?id=<?= (int) $r['availability_id'] ?>"
+                  <a href="availability_form.php?id=<?= (int) $r['availability_id'] ?>&dentist_id=<?= (int) $dentist['dentist_id'] ?>"
                      class="btn btn-sm btn-outline-primary">Edit</a>
 
                   <form method="post" action="availability.php" class="d-inline"
                         onsubmit="return confirm('Delete this availability?');">
-                    <input type="hidden" name="delete_id" value="<?= (int) $r['availability_id'] ?>">
+                    <input type="hidden" name="dentist_id" value="<?= (int) $dentist['dentist_id'] ?>">
                     <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                   </form>
                 </td>

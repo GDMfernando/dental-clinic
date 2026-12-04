@@ -4,9 +4,10 @@ require_once __DIR__ . '/../../config/db.php';
 require_once __DIR__ . '/../../config/auth.php';
 
 // Only a logged-in admin can manage dentists
-requireLogin(['admin']);
+requireLogin(['staff', 'admin']);
+$isAdmin = ($_SESSION['role'] == 'admin');
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dentist_id'])) {
+if ($isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dentist_id'])) {
     $id = (int) $_POST['dentist_id'];
 
     if ($_POST['do'] == 'deactivate') {
@@ -44,6 +45,10 @@ unset($_SESSION['flash']);
 $filtered     = isset($_GET['filter']);
 $showActive   = !$filtered || isset($_GET['active']);
 $showInactive = !$filtered || isset($_GET['inactive']);
+if (!$isAdmin) {
+    $showActive   = true;
+    $showInactive = false;
+}
 
 $dentists = [];
 $where = [];
