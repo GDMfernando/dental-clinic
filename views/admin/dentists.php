@@ -18,6 +18,7 @@ include VIEW_PATH . '/layouts/header.php';
     <a href="dentist_form.php" class="btn btn-primary">Add dentist</a>
     <?php endif; ?>
   </div>
+  <?php if ($isAdmin): ?>
   <form method="get" action="dentists.php" class="d-flex align-items-center gap-3 mb-3">
     <input type="hidden" name="filter" value="1">
 
@@ -35,6 +36,7 @@ include VIEW_PATH . '/layouts/header.php';
 
     <button type="submit" class="btn btn-sm btn-outline-secondary">Apply</button>
   </form>
+  <?php endif; ?>
   <?php if ($flash): ?>
     <div class="alert alert-<?= htmlspecialchars($flash['type']) ?>" role="alert">
       <?= htmlspecialchars($flash['msg']) ?>
@@ -63,19 +65,21 @@ include VIEW_PATH . '/layouts/header.php';
                 <td><?= htmlspecialchars($d['full_name']) ?></td>
                 <td><?= htmlspecialchars((string) $d['contact_number']) ?></td>
                 <td><?= htmlspecialchars((string) $d['email']) ?></td>
+                <?php if ($isAdmin): ?>
                 <td>
                   <?php if ($d['is_active'] == 1): ?>
                     <span class="badge rounded-pill text-bg-success">Active</span>
                   <?php else: ?>
                     <span class="badge rounded-pill text-bg-secondary">Inactive</span>
                   <?php endif; ?>
-                </td>
+                </td> <?php endif; ?>
                 <td>
                   <?php if ($d['is_active'] == 1): ?>
                     <a href="<?= BASE_URL ?>/staff/availability.php?dentist_id=<?= (int) $d['dentist_id'] ?>"
                       class="btn btn-sm btn-outline-primary">Availability</a>
                   <?php endif; ?>
                 </td>
+                <?php if ($isAdmin): ?>
                 <td class="text-end">
                   <a href="dentist_form.php?id=<?= (int) $d['dentist_id'] ?>"
                     class="btn btn-sm btn-outline-primary">Edit</a>
@@ -91,7 +95,7 @@ include VIEW_PATH . '/layouts/header.php';
                       <button type="submit" class="btn btn-sm btn-outline-success">Restore</button>
                     <?php endif; ?>
                   </form>
-                </td>
+                </td> <?php endif; ?>
               </tr>
             <?php endforeach; ?>
           </tbody>
