@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../config/app.php';
 require_once __DIR__ . '/../../config/db.php';
 require_once __DIR__ . '/../../config/auth.php';
 
+$activeNav = 'dentists';
 // Staff and admin can add or edit availability
 requireLogin(['staff', 'admin']);
 
@@ -18,7 +19,7 @@ $old    = [
 ];
 
 $dentistId = (int) ($_GET['dentist_id'] ?? 0);
-// Dentists for the dropdown
+// The dentist this availability 
 $stmt = $pdo->prepare('SELECT dentist_id, full_name FROM dentists WHERE dentist_id = ? AND is_active = 1');
 $stmt->execute([$dentistId]);
 $dentist = $stmt->fetch();
@@ -32,19 +33,18 @@ if (!$dentist) {
 // Update mode: load the existing row into the form
 if ($editId > 0 && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     $stmt = $pdo->prepare(
-        'SELECT dentist_id, `date`, session, start_time, end_time, slot_duration, status
-         FROM dentist_availability WHERE availability_id = ?'
+        'SELECT `date`, session, start_time, end_time, slot_duration, status
+ FROM dentist_availability WHERE availability_id = ? AND dentist_id = ?'
     );
-    $stmt->execute([$editId]);
+    $stmt->execute([$editId, $dentistId]);
     $row = $stmt->fetch();
 
     if (!$row) {
         $_SESSION['flash'] = ['type' => 'danger', 'msg' => 'Availability not found.'];
-        header('Location: availability.php');
+        header('Location: availability.php?dentist_id=' . $dentistId);
         exit;
     }
     $old = [
-        'dentist_id'    => (string) $row['dentist_id'],
         'date'          => $row['date'],
         'session'       => $row['session'],
         'start_time'    => substr($row['start_time'], 0, 5),
@@ -91,32 +91,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Update
                 $stmt = $pdo->prepare(
                     'UPDATE dentist_availability
-                     SET dentist_id = ?, `date` = ?, session = ?, start_time = ?,
-                         end_time = ?, slot_duration = ?, status = ?
-                     WHERE availability_id = ?'
+     SET `date` = ?, session = ?, start_time = ?,
+         end_time = ?, slot_duration = ?, status = ?
+     WHERE availability_id = ? AND dentist_id = ?'
                 );
                 $stmt->execute([
-                    (int) $old['dentist_id'], $old['date'], $old['session'],
-                    $old['start_time'], $old['end_time'],
-                    (int) $old['slot_duration'], $old['status'], $editId,
+                    $old['date'],
+                    $old['session'],
+                    $old['start_time'],
+                    $old['end_time'],
+                    (int) $old['slot_duration'],
+                    $old['status'],
+                    $editId,
+                    $dentistId,
                 ]);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Availability updated.'];
             } else {
                 // Create
-                $stmt = $pdo->prepare(
-                    'INSERT INTO dentist_availability
-                     (dentist_id, `date`, session, start_time, end_time, slot_duration, status)
-                     VALUES (?, ?, ?, ?, ?, ?, ?)'
-                );
                 $stmt->execute([
-                    (int) $old['dentist_id'], $old['date'], $old['session'],
-                    $old['start_time'], $old['end_time'],
-                    (int) $old['slot_duration'], $old['status'],
+                    $dentistId,
+                    $old['date'],
+                    $old['session'],
+                    $old['start_time'],
+                    $old['end_time'],
+                    (int) $old['slot_duration'],
+                    $old['status'],
+                ]);
+                $stmt->execute([
+                    (int) $old['dentist_id'],
+                    $old['date'],
+                    $old['session'],
+                    $old['start_time'],
+                    $old['end_time'],
+                    (int) $old['slot_duration'],
+                    $old['status'],
                 ]);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Availability added.'];
             }
 
-            header('Location: availability.php');
+            header('Location: availability.php?dentist_id=' . $dentistId);
             exit;
         } catch (PDOException $e) {
             if ($e->getCode() === '23000') {
