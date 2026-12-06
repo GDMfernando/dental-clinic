@@ -9,10 +9,11 @@ requireLogin(['staff', 'admin']);
 // Delete (sent by POST from the list page)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
     $dentistId = (int) ($_POST['dentist_id'] ?? 0);
+    $id = (int) $_POST['delete_id'];
 
     try {
-        $stmt = $pdo->prepare('DELETE FROM dentist_availability WHERE availability_id = ?');
-        $stmt->execute([$id]);
+        $stmt = $pdo->prepare('DELETE FROM dentist_availability WHERE availability_id = ? AND dentist_id = ?');
+        $stmt->execute([$id, $dentistId]);
 
         $_SESSION['flash'] = $stmt->rowCount() > 0
             ? ['type' => 'success', 'msg' => 'Availability deleted.']

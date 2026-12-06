@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Variables supplied by public/staff/availability.php
  * @var array      $rows
@@ -11,10 +12,9 @@ include VIEW_PATH . '/layouts/header.php';
 
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h2 fw-bold mb-0"><?= htmlspecialchars($dentist['full_name']) ?></h1>
-
-      <a href="availability_form.php?dentist_id=<?= (int) $dentist['dentist_id'] ?>" class="btn btn-primary">Add availability</a>
+    <a href="<?= BASE_URL ?>/admin/dentists.php" class="btn btn-outline-secondary">Back to dentists</a>
   </div>
-<p class="text-muted mb-0">Availability and time slots</p>
+  <p class="text-muted mb-0">Availability and time slots</p>
   <?php if ($flash): ?>
     <div class="alert alert-<?= htmlspecialchars($flash['type']) ?>" role="alert">
       <?= htmlspecialchars($flash['msg']) ?>
@@ -55,11 +55,12 @@ include VIEW_PATH . '/layouts/header.php';
                 </td>
                 <td class="text-end">
                   <a href="availability_form.php?id=<?= (int) $r['availability_id'] ?>&dentist_id=<?= (int) $dentist['dentist_id'] ?>"
-                     class="btn btn-sm btn-outline-primary">Edit</a>
+                    class="btn btn-sm btn-outline-primary">Edit</a>
 
                   <form method="post" action="availability.php" class="d-inline"
-                        onsubmit="return confirm('Delete this availability?');">
+                    onsubmit="return confirm('Delete this availability?');">
                     <input type="hidden" name="dentist_id" value="<?= (int) $dentist['dentist_id'] ?>">
+                    <input type="hidden" name="delete_id" value="<?= (int) $r['availability_id'] ?>">
                     <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                   </form>
                 </td>
@@ -67,6 +68,38 @@ include VIEW_PATH . '/layouts/header.php';
             <?php endforeach; ?>
           </tbody>
         </table>
+      </div>
+      <div class="clinic-card mt-4">
+        <h2 class="h5 fw-bold mb-3">Add availability</h2>
+        <form method="post" action="availability_form.php?dentist_id=<?= (int) $dentist['dentist_id'] ?>"
+          class="row g-3 align-items-end">
+          <input type="hidden" name="slot_duration" value="15">
+          <input type="hidden" name="status" value="available">
+
+          <div class="col-md-3">
+            <label class="form-label" for="new_date">Date</label>
+            <input type="date" id="new_date" name="date" class="form-control" required
+              min="<?= date('Y-m-d') ?>">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="new_session">Session</label>
+            <select id="new_session" name="session" class="form-select">
+              <option value="morning">Morning</option>
+              <option value="evening">Evening</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="new_start">Start</label>
+            <input type="time" id="new_start" name="start_time" class="form-control" required>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="new_end">End</label>
+            <input type="time" id="new_end" name="end_time" class="form-control" required>
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Add availability</button>
+          </div>
+        </form>
       </div>
     <?php endif; ?>
   </div>

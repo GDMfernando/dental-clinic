@@ -6,7 +6,7 @@
  * @var array|null $flash
  * @var bool $showInactive
  * @var bool $showActive
- * @var bool $isAdmin.
+ * @var bool $isAdmin
  */
 include VIEW_PATH . '/layouts/header.php';
 ?>

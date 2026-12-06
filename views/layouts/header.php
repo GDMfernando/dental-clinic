@@ -75,11 +75,11 @@ if (isLoggedIn()) {
               <?php if ($_SESSION['role'] == 'admin'): ?>
 
                 <li class="nav-item">
-                  <a class="nav-link nav-pill <?= navActive(['dentists.php', 'dentist_form.php']) ?>" href="<?= BASE_URL ?>/admin/dentists.php">Dentists</a>
+                  <a class="nav-link nav-pill <?= navActive(['dentists.php', 'dentist_form.php', 'availability.php', 'availability_form.php']) ?>" href="<?= BASE_URL ?>/admin/dentists.php">Dentists</a>
                 </li>
             
                 <li class="nav-item">
-                  <a class="nav-link nav-pill <?php if ($activeNav == 'users') {
+                  <a class="nav-link nav-pill <?= navActive(['users.php', 'add_user.php']) ?> {
                                                 echo 'active';
                                               } ?>" href="<?= BASE_URL ?>/admin/users.php">Users</a>
                 </li>
@@ -87,7 +87,7 @@ if (isLoggedIn()) {
               <?php else: ?>
 
                 <li class="nav-item">
-                  <a class="nav-link nav-pill <?= navActive(['dentists.php', 'availability_form.php']) ?>" href="<?= BASE_URL ?>/admin/dentists.php">Dentist</a>
+                  <a class="nav-link nav-pill <?= navActive(['dentists.php', 'availability.php', 'availability_form.php']) ?>" href="<?= BASE_URL ?>/admin/dentists.php">Dentist</a>
                 </li>
 
               <?php endif; ?>
