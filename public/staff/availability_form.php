@@ -30,28 +30,9 @@ if (!$dentist) {
     exit;
 }
 
-// Update mode: load the existing row into the form
-if ($editId > 0 && $_SERVER['REQUEST_METHOD'] !== 'POST') {
-    $stmt = $pdo->prepare(
-        'SELECT `date`, session, start_time, end_time, slot_duration, status
- FROM dentist_availability WHERE availability_id = ? AND dentist_id = ?'
-    );
-    $stmt->execute([$editId, $dentistId]);
-    $row = $stmt->fetch();
-
-    if (!$row) {
-        $_SESSION['flash'] = ['type' => 'danger', 'msg' => 'Availability not found.'];
-        header('Location: availability.php?dentist_id=' . $dentistId);
-        exit;
-    }
-    $old = [
-        'date'          => $row['date'],
-        'session'       => $row['session'],
-        'start_time'    => substr($row['start_time'], 0, 5),
-        'end_time'      => substr($row['end_time'], 0, 5),
-        'slot_duration' => (string) $row['slot_duration'],
-        'status'        => $row['status'],
-    ];
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: availability.php?dentist_id=' . $dentistId);
+    exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -108,17 +89,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Availability updated.'];
             } else {
                 // Create
+                $stmt = $pdo->prepare(
+                    'INSERT INTO dentist_availability
+     (dentist_id, `date`, session, start_time, end_time, slot_duration, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?)'
+                );
                 $stmt->execute([
                     $dentistId,
-                    $old['date'],
-                    $old['session'],
-                    $old['start_time'],
-                    $old['end_time'],
-                    (int) $old['slot_duration'],
-                    $old['status'],
-                ]);
-                $stmt->execute([
-                    (int) $old['dentist_id'],
                     $old['date'],
                     $old['session'],
                     $old['start_time'],
@@ -143,5 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = $editId > 0 ? 'Edit Availability' : 'Add Availability';
-require VIEW_PATH . '/staff/availability_form.php';
+// Validation failed: go back to the list with the messages
+$_SESSION['flash'] = ['type' => 'danger', 'msg' => implode(' ', $errors)];
+header('Location: availability.php?dentist_id=' . $dentistId);
+exit;

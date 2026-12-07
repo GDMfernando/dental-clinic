@@ -6,29 +6,14 @@ require_once __DIR__ . '/../../config/auth.php';
 // Only a logged-in admin can add or edit dentists
 requireLogin(['admin']);
 
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: dentists.php');
+    exit;
+}
+
 $errors = [];
 $editId = isset($_GET['id']) ? (int) $_GET['id'] : 0;   // 0 means "add new"
 $old    = ['full_name' => '', 'contact_number' => '', 'email' => ''];
-
-// Update mode: load the existing record into the form
-if ($editId > 0 && $_SERVER['REQUEST_METHOD'] !== 'POST') {
-    $stmt = $pdo->prepare(
-        'SELECT full_name, contact_number, email FROM dentists WHERE dentist_id = ?'
-    );
-    $stmt->execute([$editId]);
-    $row = $stmt->fetch();
-
-    if (!$row) {
-        $_SESSION['flash'] = ['type' => 'danger', 'msg' => 'Dentist not found.'];
-        header('Location: dentists.php');
-        exit;
-    }
-    $old = [
-        'full_name'      => $row['full_name'],
-        'contact_number' => $row['contact_number'] ?? '',
-        'email'          => $row['email'] ?? '',
-    ];
-}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $editId = (int) ($_POST['dentist_id'] ?? 0);
@@ -79,5 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = $editId > 0 ? 'Edit Dentist' : 'Add Dentist';
-require VIEW_PATH . '/admin/dentist_form.php';
+// Server validation failed: go back to the list with the messages
+$_SESSION['flash'] = ['type' => 'danger', 'msg' => implode(' ', $errors)];
+header('Location: dentists.php');
+exit;
