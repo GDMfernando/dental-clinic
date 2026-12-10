@@ -6,13 +6,18 @@ require_once __DIR__ . '/../../config/auth.php';
 // Staff and admin can open the appointments page
 requireLogin(['staff', 'admin']);
 
-// appointments and patients tables when booking is connected.
-$appointments = [
-    ['ref' => 'APT-0975321', 'patient' => 'Patient A', 'date' => '12.10.2026', 'time' => '09:00', 'status' => 'completed'],
-    ['ref' => 'APT-0975322', 'patient' => 'Patient B', 'date' => '12.10.2026', 'time' => '09:15', 'status' => 'checked_in'],
-    ['ref' => 'APT-0975323', 'patient' => 'Patient C', 'date' => '12.10.2026', 'time' => '09:30', 'status' => 'booked'],
-    ['ref' => 'APT-0975324', 'patient' => 'Patient D', 'date' => '12.10.2026', 'time' => '09:45', 'status' => 'cancelled'],
-];
+// Read appointments from the database 
+$stmt = $pdo->query(
+    "SELECT a.booking_reference AS ref,
+            p.full_name         AS patient,
+            DATE_FORMAT(a.appointment_date, '%d.%m.%Y') AS date,
+            TIME_FORMAT(a.time_slot, '%H:%i')           AS time,
+            a.status
+     FROM appointments a
+     JOIN patients p ON p.patient_id = a.patient_id
+     ORDER BY a.appointment_date DESC, a.time_slot ASC"
+);
+$appointments = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $pageTitle = 'Appointments';
 $activeNav = 'appointments';
