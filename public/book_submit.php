@@ -1,0 +1,114 @@
+<?php
+require_once __DIR__ . '/../config/app.php';
+require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../config/slots.php';
+require_once __DIR__ . '/../config/api.php';
+
+// Only POST is allowed
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    sendJson(405, ['error' => 'Use POST.']);
+}
+
+// Read the JSON body
+$input = json_decode(file_get_contents('php://input'), true);
+if (!is_array($input)) {
+    sendJson(400, ['error' => 'Send the details as JSON.']);
+}
+
+$dentistId = (int) ($input['dentist_id'] ?? 0);
+$title = trim($input['title'] ?? '');
+$date      = trim($input['date'] ?? '');
+$session   = trim($input['session'] ?? '');
+$timeSlot  = trim($input['time_slot'] ?? '');
+$name      = trim($input['name'] ?? '');
+$phone     = trim($input['phone'] ?? '');
+$email     = trim($input['email'] ?? '');
+$nic       = trim($input['nic'] ?? '');
+
+// 1. Validate the input (400), with the same rules as the form
+if ($dentistId <= 0) {
+    sendJson(400, ['error' => 'dentist_id is required.']);
+}
+$d = DateTime::createFromFormat('Y-m-d', $date);
+if (!$d || $d->format('Y-m-d') !== $date || $date < date('Y-m-d')) {
+    sendJson(400, ['error' => 'date must be YYYY-MM-DD, today or later.']);
+}
+if ($session !== 'morning' && $session !== 'evening') {
+    sendJson(400, ['error' => 'session must be morning or evening.']);
+}
+if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $timeSlot)) {
+    sendJson(400, ['error' => 'time_slot must be HH:MM.']);
+}
+if (!preg_match("/^[A-Za-z .'\-]{2,80}$/", $name)) {
+    sendJson(400, ['error' => 'Enter a valid full name.']);
+}
+if ($title !== '' && !in_array($title, ['Mr', 'Mrs', 'Ms', 'Miss', 'Dr', 'Master', 'Baby'], true)) {
+    sendJson(400, ['error' => 'Choose a valid title.']);
+}
+if (!preg_match('/^(?:0|\+94)7\d{8}$/', $phone)) {
+    sendJson(400, ['error' => 'Enter a valid mobile number.']);
+}
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 120) {
+    sendJson(400, ['error' => 'Enter a valid email address.']);
+}
+if ($nic !== '' && !preg_match('/^(\d{9}[VvXx]|\d{12})$/', $nic)) {
+    sendJson(400, ['error' => 'Enter a valid NIC.']);
+}
+
+// 2. The dentist must exist and be active (404)
+$stmt = $pdo->prepare('SELECT dentist_id FROM dentists WHERE dentist_id = ? AND is_active = 1');
+$stmt->execute([$dentistId]);
+if (!$stmt->fetch()) {
+    sendJson(404, ['error' => 'Dentist not found.']);
+}
+
+// 3. The chosen time must still be free (409)
+$free = getFreeSlots($pdo, $date, $dentistId);
+if (!in_array($timeSlot, $free[$session] ?? [], true)) {
+    sendJson(409, ['error' => 'That time was just taken. Please choose another.']);
+}
+
+// 4. Save the patient and the appointment together (201)
+try {
+    $pdo->beginTransaction();
+
+    $stmt = $pdo->prepare(
+        'INSERT INTO patients (title, full_name, phone, email, nic) VALUES (?, ?, ?, ?, ?)'
+    );
+    $stmt->execute([$title !== '' ? $title : null, $name, $phone, $email, $nic !== '' ? $nic : null]);
+    $patientId = (int) $pdo->lastInsertId();
+
+    // Booking reference: APT- and 7 random digits, try again if it already exists
+    $check = $pdo->prepare('SELECT 1 FROM appointments WHERE booking_reference = ?');
+    do {
+        $reference = 'APT-' . str_pad((string) random_int(0, 9999999), 7, '0', STR_PAD_LEFT);
+        $check->execute([$reference]);
+    } while ($check->fetch());
+
+    $stmt = $pdo->prepare(
+        'INSERT INTO appointments
+     (booking_reference, patient_id, dentist_id, appointment_date, time_slot, status)
+     VALUES (?, ?, ?, ?, ?, ?)'
+    );
+    $stmt->execute([$reference, $patientId, $dentistId, $date, $timeSlot, 'booked']);
+
+    $pdo->commit();
+
+    sendJson(201, [
+        'reference' => $reference,
+        'date'      => $date,
+        'time_slot' => $timeSlot
+    ]);
+} catch (PDOException $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
+    // 23000 here is the uq_slot constraint: someone saved this slot first
+    if ($e->getCode() === '23000') {
+        sendJson(409, ['error' => 'That time was just taken. Please choose another.']);
+    }
+
+    error_log($e->getMessage());
+    sendJson(500, ['error' => 'Could not save the booking. Please try again.']);
+}

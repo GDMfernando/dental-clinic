@@ -17,7 +17,7 @@
         <div class="dentist-box d-flex align-items-center gap-3 mb-4">
           <div class="dentist-avatar">Dr</div>
           <div>
-            <div class="fw-semibold">Dr. Dentist Name</div>
+            <div class="fw-semibold"><?= htmlspecialchars($dentist['full_name'] ?? 'No dentist available') ?></div>
             <div class="small">General Dentistry</div>
           </div>
         </div>
@@ -33,21 +33,23 @@
           <label class="form-label" for="session">Session</label>
           <select id="session" name="session" class="form-select" required>
             <option value="morning" selected>Morning</option>
-            <option value="afternoon">Afternoon</option>
+            <option value="evening">Evening</option>
           </select>
           <div class="invalid-feedback">Please choose a session.</div>
         </div>
 
         <div class="mb-2">Available slots</div>
-        <div id="slotGrid" class="slot-grid" role="radiogroup" aria-label="Available slots"></div>
-        <div id="slotError" class="text-danger small mt-2 d-none">
-          <i class="bi bi-exclamation-circle"></i> Please select a time slot.
-        </div>
+        <input type="hidden" id="dentistId" value="<?= $dentistId ?>">
+<div id="slotGrid" class="slot-grid" role="radiogroup" aria-label="Available slots"
+     data-url="<?= BASE_URL ?>/slots.php"></div>
+<p id="slotMessage" class="text-muted small mt-2 mb-0"></p>
+<div id="slotError" class="text-danger small mt-2 d-none">
+  <i class="bi bi-exclamation-circle"></i> Please select a time slot.
+</div>
 
         <div class="mt-4 small">
           <span class="me-3"><span class="legend-box legend-available"></span>Available</span>
           <span class="me-3"><span class="legend-box legend-selected"></span>Selected</span>
-          <span><span class="legend-box legend-booked"></span>Booked</span>
         </div>
       </div>
     </div>
