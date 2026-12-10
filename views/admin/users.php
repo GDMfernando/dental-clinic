@@ -21,9 +21,13 @@ include VIEW_PATH . '/layouts/header.php';
 
   <?php if ($success): ?>
     <div class="alert alert-success" role="alert">
-        <i class="bi bi-check-circle-fill"></i>
-        <?= htmlspecialchars($successMessage) ?>
+      <i class="bi bi-check-circle-fill"></i>
+      <?= htmlspecialchars($successMessage) ?>
     </div>
+  <?php endif; ?>
+
+  <?php if (!empty($deleteError)): ?>
+  <div class="alert alert-danger" role="alert"><?= htmlspecialchars($deleteError) ?></div>
 <?php endif; ?>
 
   <div class="clinic-card p-0 overflow-hidden">
@@ -68,7 +72,15 @@ include VIEW_PATH . '/layouts/header.php';
                   <?php if ($row['role'] === 'admin'): ?>
                     <button type="button" class="btn btn-icon btn-outline-secondary" disabled><i class="bi bi-trash"></i></button>
                   <?php else: ?>
-                    <button type="button" class="btn btn-icon btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    <form method="post" action="users.php" class="d-inline"
+                      onsubmit="return confirm('Delete this user?');">
+                      <input type="hidden" name="do" value="delete">
+                      <input type="hidden" name="user_id" value="<?= (int) $row['user_id'] ?>">
+                      <button type="submit" class="btn btn-icon btn-outline-danger"
+                        title="Delete user" aria-label="Delete user">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
                   <?php endif; ?>
                 </div>
               </td>
@@ -88,9 +100,12 @@ include VIEW_PATH . '/layouts/header.php';
       <div class="modal-content">
 
         <form id="addUserForm" action="users.php" method="post" novalidate>
-          <input type="hidden" name="user_id" id="m_user_id">
+          <input type="hidden" name="user_id" id="m_user_id"
+            value="<?= (int) ($_POST['user_id'] ?? 0) ?: '' ?>">
           <div class="modal-header">
-            <h2 class="modal-title h5" id="userTitle">Add user</h2>
+            <h2 class="modal-title h5" id="userTitle">
+              <?= !empty($_POST['user_id']) ? 'Edit user' : 'Add user' ?>
+            </h2>
             <button type="button" class="btn-close"
               data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
@@ -211,7 +226,7 @@ include VIEW_PATH . '/layouts/header.php';
             <button type="button" class="btn btn-outline-secondary"
               data-bs-dismiss="modal">Cancel</button>
             <button type="submit" class="btn btn-primary" id="userSubmit">
-              Create user
+              <?= !empty($_POST['user_id']) ? 'Save changes' : 'Create user' ?>
             </button>
           </div>
 
@@ -268,24 +283,28 @@ include VIEW_PATH . '/layouts/header.php';
 
     document.querySelectorAll('[data-toggle-password]').forEach(setupToggle);
 
-<?php if (!empty($errors)): ?>
-  bootstrap.Modal.getOrCreateInstance(
-    document.getElementById('userModal')
-  ).show();
-<?php endif; ?>
+    <?php if (!empty($errors)): ?>
+      <?php if (!empty($_POST['user_id'])): ?>
+        passwordInput.required = false;
+        confirmInput.required = false;
+      <?php endif; ?>
+      bootstrap.Modal.getOrCreateInstance(
+        document.getElementById('userModal')
+      ).show();
+    <?php endif; ?>
 
-const userModalElement = document.getElementById('userModal');
+    const userModalElement = document.getElementById('userModal');
 
-userModalElement.addEventListener('show.bs.modal', function(event) {
+    userModalElement.addEventListener('show.bs.modal', function(event) {
 
-    const button = event.relatedTarget;
-    if (!button) return;
+      const button = event.relatedTarget;
+      if (!button) return;
 
-    // Reset form and validation
-    addUserForm.reset();
-    addUserForm.classList.remove('was-validated');
+      // Reset form and validation
+      addUserForm.reset();
+      addUserForm.classList.remove('was-validated');
 
-    if (button.dataset.id) {
+      if (button.dataset.id) {
 
         // Edit mode
         document.getElementById('userTitle').textContent = 'Edit user';
@@ -301,7 +320,7 @@ userModalElement.addEventListener('show.bs.modal', function(event) {
         passwordInput.required = false;
         confirmInput.required = false;
 
-    } else {
+      } else {
 
         // Add mode
         document.getElementById('userTitle').textContent = 'Add user';
@@ -311,8 +330,8 @@ userModalElement.addEventListener('show.bs.modal', function(event) {
 
         passwordInput.required = true;
         confirmInput.required = true;
-    }
-});
+      }
+    });
   </script>
 </main>
 <?php include VIEW_PATH . '/layouts/footer.php'; ?>
