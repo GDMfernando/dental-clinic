@@ -69,8 +69,8 @@
         <div class="mb-3">
           <label class="form-label" for="phone">Phone <span class="text-danger">*</span></label>
           <input type="tel" id="phone" name="phone" class="form-control" placeholder="07XXXXXXXX"
-                 required pattern="(?:0|\+94)7\d{8}" autocomplete="tel">
-          <div class="invalid-feedback">Enter a valid mobile number, e.g. 0771234567 or +94771234567.</div>
+                 required pattern="07\d{8}" autocomplete="tel">
+          <div class="invalid-feedback">Enter a valid mobile number, e.g. 0771234567.</div>
         </div>
 
         <div class="mb-3">

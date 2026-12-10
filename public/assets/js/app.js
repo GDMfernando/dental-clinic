@@ -76,9 +76,7 @@ if (form) {
 
   const slotSelected = () => !!form.querySelector('input[name="slot"]:checked');
 
-  sessionEl.addEventListener("change", renderSlots);
   slotGrid.addEventListener("change", () => slotError.classList.add("d-none"));
-  renderSlots();
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();

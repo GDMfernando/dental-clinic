@@ -45,7 +45,7 @@ if (!preg_match("/^[A-Za-z .'\-]{2,80}$/", $name)) {
 if ($title !== '' && !in_array($title, ['Mr', 'Mrs', 'Ms', 'Miss', 'Dr', 'Master', 'Baby'], true)) {
     sendJson(400, ['error' => 'Choose a valid title.']);
 }
-if (!preg_match('/^(?:0|\+94)7\d{8}$/', $phone)) {
+if (!preg_match('/^07\d{8}$/', $phone)) {
     sendJson(400, ['error' => 'Enter a valid mobile number.']);
 }
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 120) {
