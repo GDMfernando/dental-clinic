@@ -71,10 +71,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($editId > 0) {
                 // Update
                 $stmt = $pdo->prepare(
-                    'UPDATE dentist_availability
-     SET `date` = ?, session = ?, start_time = ?,
-         end_time = ?, slot_duration = ?, status = ?
-     WHERE availability_id = ? AND dentist_id = ?'
+                    'UPDATE dentist_availability SET `date` = ?, session = ?,
+                     start_time = ?, end_time = ?, slot_duration = ?, 
+                     status = ? WHERE availability_id = ? AND dentist_id = ?'
                 );
                 $stmt->execute([
                     $old['date'],

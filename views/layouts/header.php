@@ -79,9 +79,7 @@ if (isLoggedIn()) {
                 </li>
             
                 <li class="nav-item">
-                  <a class="nav-link nav-pill <?= navActive(['users.php', 'add_user.php']) ?> {
-                                                echo 'active';
-                                              } ?>" href="<?= BASE_URL ?>/admin/users.php">Users</a>
+                  <a class="nav-link nav-pill <?= navActive(['users.php', 'add_user.php']) ?>" href="<?= BASE_URL ?>/admin/users.php">Users</a>
                 </li>
 
               <?php else: ?>

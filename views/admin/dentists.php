@@ -8,6 +8,8 @@
  * @var bool $showActive
  * @var bool $isAdmin
  */
+include_once VIEW_PATH . '/layouts/pagination.php';
+$pg = paginate($dentists, 10);
 include VIEW_PATH . '/layouts/header.php';
 ?>
 <main class="container-xxl px-4 py-5">
@@ -34,7 +36,9 @@ include VIEW_PATH . '/layouts/header.php';
         <label class="form-check-label" for="fInactive">Inactive</label>
       </div>
 
-      <button type="submit" class="btn btn-sm btn-outline-secondary">Apply</button>
+      <button type="submit" class="btn btn-sm btn-outline-primary px-3">
+        <i class="bi bi-funnel me-1"></i>Apply
+      </button>
     </form>
   <?php endif; ?>
   <?php if ($flash): ?>
@@ -60,7 +64,7 @@ include VIEW_PATH . '/layouts/header.php';
             </tr>
           </thead>
           <tbody>
-            <?php foreach ($dentists as $d): ?>
+            <?php foreach ($pg['items'] as $d): ?>
               <tr>
                 <td><?= htmlspecialchars($d['full_name']) ?></td>
                 <td><?= htmlspecialchars((string) $d['contact_number']) ?></td>
@@ -81,34 +85,47 @@ include VIEW_PATH . '/layouts/header.php';
                 </td>
                 <?php if ($isAdmin): ?>
                   <td class="text-end">
-                    <button type="button" class="btn btn-sm btn-outline-primary"
-                      data-bs-toggle="modal" data-bs-target="#dentistModal"
-                      data-id="<?= (int) $d['dentist_id'] ?>"
-                      data-name="<?= htmlspecialchars($d['full_name']) ?>"
-                      data-phone="<?= htmlspecialchars((string) $d['contact_number']) ?>"
-                      data-email="<?= htmlspecialchars((string) $d['email']) ?>">Edit</button>
+                    <div class="d-inline-flex gap-1">
+                      <button type="button" class="btn btn-icon btn-outline-primary"
+                        title="Edit dentist" aria-label="Edit dentist"
+                        data-bs-toggle="modal" data-bs-target="#dentistModal"
+                        data-id="<?= (int) $d['dentist_id'] ?>"
+                        data-name="<?= htmlspecialchars($d['full_name']) ?>"
+                        data-phone="<?= htmlspecialchars((string) $d['contact_number']) ?>"
+                        data-email="<?= htmlspecialchars((string) $d['email']) ?>">
+                        <i class="bi bi-pencil-square"></i>
+                      </button>
 
-                    <form method="post" action="dentists.php" class="d-inline">
-                      <input type="hidden" name="dentist_id" value="<?= (int) $d['dentist_id'] ?>">
-                      <?php if ($d['is_active'] == 1): ?>
-                        <input type="hidden" name="do" value="deactivate">
-                        <button type="submit" class="btn btn-sm btn-outline-danger"
-                          onclick="return confirm('Deactivate this dentist? Past appointment history will be kept.');">Deactivate</button>
-                      <?php else: ?>
-                        <input type="hidden" name="do" value="restore">
-                        <button type="submit" class="btn btn-sm btn-outline-success">Restore</button>
-                      <?php endif; ?>
-                    </form>
-                  </td> <?php endif; ?>
+                      <form method="post" action="dentists.php" class="d-inline">
+                        <input type="hidden" name="dentist_id" value="<?= (int) $d['dentist_id'] ?>">
+                        <?php if ($d['is_active'] == 1): ?>
+                          <input type="hidden" name="do" value="deactivate">
+                          <button type="submit" class="btn btn-icon btn-outline-danger"
+                            title="Deactivate dentist" aria-label="Deactivate dentist"
+                            onclick="return confirm('Deactivate this dentist? Past appointment history will be kept.');">
+                            <i class="bi bi-person-x"></i>
+                          </button>
+                        <?php else: ?>
+                          <input type="hidden" name="do" value="restore">
+                          <button type="submit" class="btn btn-icon btn-outline-success"
+                            title="Restore dentist" aria-label="Restore dentist">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                          </button>
+                        <?php endif; ?>
+                      </form>
+                    </div>
+                  </td>
+                <?php endif; ?>
               </tr>
             <?php endforeach; ?>
           </tbody>
         </table>
       </div>
+      <?php render_pagination($pg); ?>
     <?php endif; ?>
   </div>
   <?php if ($isAdmin): ?>
-    <div class="modal fade" id="dentistModal" tabindex="-1" aria-labelledby="addDentistLabel" aria-hidden="true">
+    <div class="modal fade" id="dentistModal" tabindex="-1" aria-labelledby="dentistTitle" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
           <form method="post" action="dentist_form.php" id="dentistForm" novalidate>
@@ -140,7 +157,7 @@ include VIEW_PATH . '/layouts/header.php';
 
             <div class="modal-footer">
               <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-              <button type="submit" class="btn btn-primary">Add dentist</button>
+              <button type="submit" class="btn btn-primary" id="dentistSubmit">Add dentist</button>
             </div>
 
           </form>
@@ -162,24 +179,26 @@ include VIEW_PATH . '/layouts/header.php';
 
       const dentistModal = document.getElementById('dentistModal');
 
-dentistModal.addEventListener('show.bs.modal', function (event) {
-  const button = event.relatedTarget;
+      dentistModal.addEventListener('show.bs.modal', function(event) {
+        const button = event.relatedTarget;
 
-  // clear the old values and the old validation messages
-  dentistForm.reset();
-  dentistForm.classList.remove('was-validated');
+        // clear the old values and the old validation messages
+        dentistForm.reset();
+        dentistForm.classList.remove('was-validated');
 
-  if (button.dataset.id) {
-    document.getElementById('dentistTitle').textContent = 'Edit dentist';
-    document.getElementById('m_id').value = button.dataset.id;
-    document.getElementById('m_full_name').value = button.dataset.name;
-    document.getElementById('m_contact').value = button.dataset.phone;
-    document.getElementById('m_email').value = button.dataset.email;
-  } else {
-    document.getElementById('dentistTitle').textContent = 'Add dentist';
-    document.getElementById('m_id').value = '';
-  }
-});
+        if (button.dataset.id) {
+          document.getElementById('dentistTitle').textContent = 'Edit dentist';
+          document.getElementById('dentistSubmit').textContent = 'Save changes';
+          document.getElementById('m_id').value = button.dataset.id;
+          document.getElementById('m_full_name').value = button.dataset.name;
+          document.getElementById('m_contact').value = button.dataset.phone;
+          document.getElementById('m_email').value = button.dataset.email;
+        } else {
+          document.getElementById('dentistTitle').textContent = 'Add dentist';
+          document.getElementById('dentistSubmit').textContent = 'Add dentist';
+          document.getElementById('m_id').value = '';
+        }
+      });
     </script>
   <?php endif; ?>
 </main>

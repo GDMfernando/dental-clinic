@@ -12,7 +12,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
     $id = (int) $_POST['delete_id'];
 
     try {
-        $stmt = $pdo->prepare('DELETE FROM dentist_availability WHERE availability_id = ? AND dentist_id = ?');
+        $stmt = $pdo->prepare('DELETE FROM dentist_availability 
+        WHERE availability_id = ? AND dentist_id = ?');
         $stmt->execute([$id, $dentistId]);
 
         $_SESSION['flash'] = $stmt->rowCount() > 0

@@ -22,13 +22,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $old['email']          = trim($_POST['email'] ?? '');
 
     // Server-side validation
-    if (!preg_match('/^[A-Za-z. ]{2,100}$/', $old['full_name'])) {
+    if (!preg_match('/^[A-Za-z. ]{2,50}$/', $old['full_name'])) {
         $errors[] = 'Name must be 2 to 100 letters.';
     }
     if (!preg_match('/^07[0-9]{8}$/', $old['contact_number'])) {
         $errors[] = 'Contact number must be 10 digits starting with 07.';
     }
-    if ($old['email'] !== '' && !filter_var($old['email'], FILTER_VALIDATE_EMAIL)) {
+    if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL)) {
         $errors[] = 'Enter a valid email address.';
     }
 

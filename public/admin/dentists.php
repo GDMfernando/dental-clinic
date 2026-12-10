@@ -54,7 +54,7 @@ $dentists = [];
 $where = [];
 if ($showActive)   { $where[] = 'is_active = 1'; }
 if ($showInactive) { $where[] = 'is_active = 0'; }
-
+// Read
 if ($where) {
     $sql = 'SELECT dentist_id, full_name, contact_number, email, is_active
             FROM dentists

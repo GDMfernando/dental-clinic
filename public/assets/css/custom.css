@@ -66,6 +66,42 @@
 }
 .btn-confirm { padding: .8rem 1rem; font-size: 1.1rem; }
 
+/* Outline buttons (Edit, Apply, Availability) */
+.btn-outline-primary {
+  --bs-btn-color: var(--clinic-teal);
+  --bs-btn-border-color: var(--clinic-teal);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--clinic-teal);
+  --bs-btn-hover-border-color: var(--clinic-teal);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--clinic-teal-dark);
+  --bs-btn-active-border-color: var(--clinic-teal-dark);
+  --bs-btn-focus-shadow-rgb: 2, 97, 106;
+  --bs-btn-disabled-color: var(--clinic-teal);
+  --bs-btn-disabled-border-color: var(--clinic-teal);
+  border-radius: 8px;
+}
+
+/* Square icon buttons for the Actions column */
+.btn-icon {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Checkboxes (Active / Inactive filter) */
+.form-check-input:checked {
+  background-color: var(--clinic-teal);
+  border-color: var(--clinic-teal);
+}
+.form-check-input:focus {
+  border-color: var(--clinic-teal);
+  box-shadow: 0 0 0 .2rem rgba(2, 97, 106, .2);
+}
+
 /* Slots */
 .slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .slot-label {
@@ -98,3 +134,19 @@
   color: #4a4f55;
 }
 .btn-toggle:hover { color: var(--clinic-teal); }
+
+/* Pagination */
+.pagination {
+  --bs-pagination-color: var(--clinic-teal);
+  --bs-pagination-border-color: var(--clinic-border);
+  --bs-pagination-hover-color: var(--clinic-teal-dark);
+  --bs-pagination-hover-bg: var(--clinic-teal-soft);
+  --bs-pagination-hover-border-color: var(--clinic-teal-border);
+  --bs-pagination-focus-color: var(--clinic-teal-dark);
+  --bs-pagination-focus-bg: var(--clinic-teal-soft);
+  --bs-pagination-focus-box-shadow: 0 0 0 .2rem rgba(2, 97, 106, .2);
+  --bs-pagination-active-color: #fff;
+  --bs-pagination-active-bg: var(--clinic-teal);
+  --bs-pagination-active-border-color: var(--clinic-teal);
+  --bs-pagination-disabled-color: #9aa3a9;
+}
