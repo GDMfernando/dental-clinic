@@ -3,11 +3,11 @@
   <h1 class="fw-bold mb-1">Book your appointment</h1>
   <p class="text-muted mb-4">Choose a time, enter your details and we will email your booking link.</p>
 
-  <div id="successAlert" class="alert alert-success d-none" role="alert">
-    <i class="bi bi-check-circle-fill"></i> All details are valid.
-  </div>
+ <div id="successAlert" class="alert alert-success d-none" role="alert"></div>
+<div id="errorAlert" class="alert alert-danger d-none" role="alert"></div>
 
-  <form id="bookingForm" action="#" method="post" class="row g-4" novalidate>
+<form id="bookingForm" action="#" method="post" class="row g-4" novalidate
+      data-book-url="<?= BASE_URL ?>/book_submit.php">
 
     <!-- Left card: date and slot -->
     <div class="col-lg-6">
