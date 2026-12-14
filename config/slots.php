@@ -1,10 +1,7 @@
 <?php
-// Returns the free times for a date, grouped by session.
-// $dentistId = 0 means any active dentist.
 function getFreeSlots($pdo, $date, $dentistId = 0)
 {
     $slotsBySession = [];
-
     // 1. times already booked (not cancelled), trimmed to HH:MM
     $sql = "SELECT time_slot FROM appointments
             WHERE appointment_date = ? AND status <> 'cancelled'";
