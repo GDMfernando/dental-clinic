@@ -49,6 +49,11 @@ CREATE TABLE dentist_availability (
   CONSTRAINT uq_avail UNIQUE (dentist_id, `date`, session)
 ) ENGINE=InnoDB;
 
+ALTER TABLE dentist_availability
+ADD COLUMN attendance_status
+ENUM('not_arrived', 'arrived', 'delayed', 'not_available')
+NOT NULL DEFAULT 'not_arrived';
+
 -- 5. Appointments
 CREATE TABLE appointments (
   appointment_id    INT AUTO_INCREMENT PRIMARY KEY,

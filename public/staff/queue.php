@@ -118,6 +118,7 @@ if ($dentistId > 0) {
     }
 }
 
+
 // Summary counts
 $counts = ['waiting' => 0, 'booked' => 0, 'done' => 0];
 
