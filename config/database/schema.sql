@@ -44,15 +44,14 @@ CREATE TABLE dentist_availability (
   slot_duration   INT  NOT NULL DEFAULT 15,
   status          ENUM('available','not_available') NOT NULL DEFAULT 'available',
   session         ENUM('morning','evening') NOT NULL,
+  attendance_status ENUM('not_arrived','arrived','delayed','not_available')
+                    NOT NULL DEFAULT 'not_arrived',
   CONSTRAINT fk_avail_dentist FOREIGN KEY (dentist_id)
     REFERENCES dentists(dentist_id) ON DELETE CASCADE,
   CONSTRAINT uq_avail UNIQUE (dentist_id, `date`, session)
 ) ENGINE=InnoDB;
 
-ALTER TABLE dentist_availability
-ADD COLUMN attendance_status
-ENUM('not_arrived', 'arrived', 'delayed', 'not_available')
-NOT NULL DEFAULT 'not_arrived';
+
 
 -- 5. Appointments
 CREATE TABLE appointments (

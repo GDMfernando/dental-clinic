@@ -1,6 +1,4 @@
-
 <?php
-
 require_once __DIR__ . '/../../config/app.php';
 require_once __DIR__ . '/../../config/db.php';
 require_once __DIR__ . '/../../config/auth.php';
@@ -65,9 +63,11 @@ try {
           AND EXISTS (
               SELECT 1
               FROM dentist_availability da
-              WHERE da.dentist_id = a.dentist_id
+                            WHERE da.dentist_id = a.dentist_id
                 AND da.`date` = a.appointment_date
                 AND da.session = ?
+                AND a.time_slot >= da.start_time
+                AND a.time_slot <  da.end_time
           )
         ORDER BY qr.queue_number ASC
         LIMIT 1
@@ -100,9 +100,11 @@ try {
           AND EXISTS (
               SELECT 1
               FROM dentist_availability da
-              WHERE da.dentist_id = a.dentist_id
+                            WHERE da.dentist_id = a.dentist_id
                 AND da.`date` = a.appointment_date
                 AND da.session = ?
+                AND a.time_slot >= da.start_time
+                AND a.time_slot <  da.end_time
           )
     ");
 
@@ -128,7 +130,6 @@ try {
     $pdo->commit();
 
     $_SESSION['queue_message'] = 'Next patient called successfully.';
-
 } catch (Throwable $e) {
 
     if ($pdo->inTransaction()) {

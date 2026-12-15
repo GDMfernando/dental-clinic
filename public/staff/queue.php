@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../../config/app.php';
 require_once __DIR__ . '/../../config/db.php';
@@ -59,7 +58,37 @@ foreach ($dentists as $dentist) {
 }
 
 $queueDateLabel = $dateObject->format('D, d M Y');
-$dentistStatus = 'arrived';
+$attendanceStatus = 'not_arrived';
+
+if ($dentistId > 0) {
+    $stmt = $pdo->prepare(
+        "SELECT attendance_status
+         FROM dentist_availability
+         WHERE dentist_id = ? AND `date` = ? AND session = ?"
+    );
+    $stmt->execute([$dentistId, $queueDate, $session]);
+    $attendanceStatus = $stmt->fetchColumn() ?: 'not_arrived';
+}
+
+$queue = [];
+$queueDateLabel = $dateObject->format('D, d M Y');
+
+// Get the selected dentist's attendance status
+$attendanceStatus = 'not_arrived';
+
+if ($dentistId > 0) {
+    $stmt = $pdo->prepare("
+        SELECT attendance_status
+        FROM dentist_availability
+        WHERE dentist_id = ?
+          AND `date` = ?
+          AND session = ?
+    ");
+
+    $stmt->execute([$dentistId, $queueDate, $session]);
+
+    $attendanceStatus = $stmt->fetchColumn() ?: 'not_arrived';
+}
 
 $queue = [];
 
@@ -76,10 +105,12 @@ if ($dentistId > 0) {
          FROM appointments a
          JOIN patients p
            ON p.patient_id = a.patient_id
-         JOIN dentist_availability da
+        JOIN dentist_availability da
            ON da.dentist_id = a.dentist_id
           AND da.`date` = a.appointment_date
           AND da.session = ?
+          AND a.time_slot >= da.start_time
+          AND a.time_slot <  da.end_time
          LEFT JOIN queue_records qr
            ON qr.appointment_id = a.appointment_id
          WHERE a.dentist_id = ?
@@ -147,7 +178,7 @@ foreach ($queue as $row) {
         break;
     }
 }
-
+$queueDateIso = $queueDate;
 $queueDate = $queueDateLabel;
 
 $pageTitle = 'Queue Management';

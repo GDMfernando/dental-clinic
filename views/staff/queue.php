@@ -6,7 +6,8 @@
  * @var string $dentistName
  * @var string $queueDate
  * @var string $session
- * @var string $dentistStatus
+ * @var string $attendanceStatus
+ * @var string $queueDateIso
  * @var array  $dentists
  * @var int    $dentistId
  * @var string $statusFilter
@@ -150,7 +151,6 @@ include VIEW_PATH . '/layouts/header.php';
     <!-- Dentist status -->
 
 <?php
-$attendanceStatus = $attendanceStatus ?? 'not_arrived';
 
 $statusButtons = [
     'arrived' => 'Arrived',
@@ -159,7 +159,8 @@ $statusButtons = [
 ];
 ?>
 
-<div class="d-flex flex-wrap gap-2">
+<div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+    <span class="fw-semibold me-1">Dentist status</span>
     <?php foreach ($statusButtons as $value => $label): ?>
         <form method="POST"
               action="<?= BASE_URL ?>/staff/update_dentist_status.php">
@@ -168,7 +169,7 @@ $statusButtons = [
                    value="<?= (int) $dentistId ?>">
 
             <input type="hidden" name="date"
-                   value="<?= htmlspecialchars($_GET['date'] ?? date('Y-m-d')) ?>">
+       value="<?= htmlspecialchars($queueDateIso) ?>">
 
             <input type="hidden" name="session"
                    value="<?= htmlspecialchars($session) ?>">
@@ -188,30 +189,6 @@ $statusButtons = [
         </form>
     <?php endforeach; ?>
 </div>
-
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-
-        <span class="fw-semibold me-1">Dentist status</span>
-
-        <button type="button"
-            class="btn btn-sm rounded-pill <?= $dentistStatus === 'arrived' ? 'btn-primary' : 'btn-outline-secondary' ?>"
-            disabled>
-            Arrived
-        </button>
-
-        <button type="button"
-            class="btn btn-sm rounded-pill <?= $dentistStatus === 'delayed' ? 'btn-primary' : 'btn-outline-secondary' ?>"
-            disabled>
-            Delayed
-        </button>
-
-        <button type="button"
-            class="btn btn-sm rounded-pill <?= $dentistStatus === 'not_available' ? 'btn-primary' : 'btn-outline-secondary' ?>"
-            disabled>
-            Not available
-        </button>
-
-    </div>
 
     <div class="row g-4">
 
