@@ -7,7 +7,7 @@
 <div id="errorAlert" class="alert alert-danger d-none" role="alert"></div>
 
 <form id="bookingForm" action="#" method="post" class="row g-4" novalidate
-      data-book-url="<?= BASE_URL ?>/book_submit.php">
+      data-book-url="<?= BASE_URL ?>/book_wrong.php">
 
     <!-- Left card: date and slot -->
     <div class="col-lg-6">
