@@ -337,7 +337,7 @@ $statusButtons = [
                         value="<?= (int)$dentistId ?>">
 
                     <input type="hidden" name="date"
-                        value="<?= htmlspecialchars($selectedDate) ?>">s
+                        value="<?= htmlspecialchars($selectedDate) ?>">
 
                     <input type="hidden" name="session"
                         value="<?= htmlspecialchars($session) ?>">

@@ -43,24 +43,36 @@ if (
 
 try {
     $stmt = $pdo->prepare("
-        UPDATE dentist_availability
-        SET attendance_status = ?
+        SELECT availability_id
+        FROM dentist_availability
         WHERE dentist_id = ?
           AND `date` = ?
           AND session = ?
     ");
 
     $stmt->execute([
-        $attendanceStatus,
         $dentistId,
         $date,
         $session
     ]);
 
-    if ($stmt->rowCount() > 0) {
-        $_SESSION['queue_message'] = 'Dentist status updated successfully.';
-    } else {
+    $availabilityId = $stmt->fetchColumn();
+
+    if (!$availabilityId) {
         $_SESSION['queue_message'] = 'No matching availability session found.';
+    } else {
+        $stmt = $pdo->prepare("
+            UPDATE dentist_availability
+            SET attendance_status = ?
+            WHERE availability_id = ?
+        ");
+
+        $stmt->execute([
+            $attendanceStatus,
+            $availabilityId
+        ]);
+
+        $_SESSION['queue_message'] = 'Dentist status saved successfully.';
     }
 
 } catch (Throwable $e) {
