@@ -57,6 +57,7 @@ CREATE TABLE dentist_availability (
 CREATE TABLE appointments (
   appointment_id    INT AUTO_INCREMENT PRIMARY KEY,
   booking_reference VARCHAR(20) NOT NULL UNIQUE,
+  booking_token     CHAR(64) NULL UNIQUE,
   patient_id        INT NOT NULL,
   dentist_id        INT NOT NULL,
   appointment_date  DATE NOT NULL,

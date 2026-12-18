@@ -79,66 +79,92 @@ if (form) {
 
   slotGrid.addEventListener("change", () => slotError.classList.add("d-none"));
 
-    form.addEventListener('submit', (e) => {
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
     e.stopPropagation();
-    success.classList.add('d-none');
-    errorEl.classList.add('d-none');
+    success.classList.add("d-none");
+    errorEl.classList.add("d-none");
 
     const slotOk = slotSelected();
-    slotError.classList.toggle('d-none', slotOk);
-    form.classList.add('was-validated');
+    slotError.classList.toggle("d-none", slotOk);
+    form.classList.add("was-validated");
 
     if (!form.checkValidity() || !slotOk) {
-      (form.querySelector(':invalid') || slotGrid).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      (form.querySelector(":invalid") || slotGrid).scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
       return;
     }
     // Details to send to the booking endpoint
     const body = {
       dentist_id: Number(dentistId),
-      date:       dateEl.value,
-      session:    sessionEl.value,
-      time_slot:  form.querySelector('input[name="slot"]:checked').value,
-      name:       document.getElementById('name').value.trim(),
-      phone:      document.getElementById('phone').value.trim(),
-      email:      document.getElementById('email').value.trim(),
-      nic:        document.getElementById('nic').value.trim()
+      date: dateEl.value,
+      session: sessionEl.value,
+      time_slot: form.querySelector('input[name="slot"]:checked').value,
+      name: document.getElementById("name").value.trim(),
+      phone: document.getElementById("phone").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      nic: document.getElementById("nic").value.trim(),
     };
-    const titleEl = document.getElementById('title');   // only if you added a title field
+    const titleEl = document.getElementById("title"); // only if you added a title field
     if (titleEl) body.title = titleEl.value;
 
     // Stop a double click while the request is running
     const button = form.querySelector('button[type="submit"]');
     const buttonText = button.textContent;
     button.disabled = true;
-    button.textContent = 'Booking...';
+    button.textContent = "Booking...";
 
     fetch(form.dataset.bookUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
     })
-      .then((response) => response.json().then((data) => ({ ok: response.ok, data })))
+      .then((response) =>
+        response.json().then((data) => ({ ok: response.ok, data })),
+      )
       .then((result) => {
         if (result.ok) {
-          // 201: show the booking reference
-          success.textContent = 'Booking confirmed. Your reference is ' + result.data.reference +
-            ' for ' + result.data.date + ' at ' + result.data.time_slot + '.';
-          success.classList.remove('d-none');
+          // 201: show the booking reference and unique appointment link
+          success.replaceChildren();
+
+          success.appendChild(
+            document.createTextNode(
+              "Booking confirmed. Your reference is " +
+                result.data.reference +
+                " for " +
+                result.data.date +
+                " at " +
+                result.data.time_slot +
+                ". ",
+            ),
+          );
+
+          const appointmentLink = document.createElement("a");
+          appointmentLink.href = result.data.booking_url;
+          appointmentLink.textContent = "Open your appointment page";
+          appointmentLink.className = "alert-link";
+          appointmentLink.target = "_blank";
+          appointmentLink.rel = "noopener noreferrer";
+
+          success.appendChild(appointmentLink);
+          success.classList.remove("d-none");
           form.reset();
-          form.classList.remove('was-validated');
+          form.classList.remove("was-validated");
         } else {
           // 400, 404, 409 or 500: show the message from the endpoint
-          errorEl.textContent = result.data.error || 'Could not save the booking.';
-          errorEl.classList.remove('d-none');
+          errorEl.textContent =
+            result.data.error || "Could not save the booking.";
+          errorEl.classList.remove("d-none");
         }
-        loadSlots();   // refresh the times, so a booked or taken time disappears
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        loadSlots(); // refresh the times, so a booked or taken time disappears
+        window.scrollTo({ top: 0, behavior: "smooth" });
       })
       .catch(() => {
-        errorEl.textContent = 'Could not reach the server. Please try again.';
-        errorEl.classList.remove('d-none');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        errorEl.textContent = "Could not reach the server. Please try again.";
+        errorEl.classList.remove("d-none");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       })
       .finally(() => {
         button.disabled = false;

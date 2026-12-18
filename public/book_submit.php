@@ -85,19 +85,31 @@ try {
         $check->execute([$reference]);
     } while ($check->fetch());
 
+    // Generate a secure token for the patient's appointment link
+    $bookingToken = bin2hex(random_bytes(32));
+
     $stmt = $pdo->prepare(
         'INSERT INTO appointments
-     (booking_reference, patient_id, dentist_id, appointment_date, time_slot, status)
-     VALUES (?, ?, ?, ?, ?, ?)'
+     (booking_reference, booking_token, patient_id, dentist_id, appointment_date, time_slot, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?)'
     );
-    $stmt->execute([$reference, $patientId, $dentistId, $date, $timeSlot, 'booked']);
+    $stmt->execute([
+        $reference,
+        $bookingToken,
+        $patientId,
+        $dentistId,
+        $date,
+        $timeSlot,
+        'booked'
+    ]);
 
     $pdo->commit();
 
     sendJson(201, [
-        'reference' => $reference,
-        'date'      => $date,
-        'time_slot' => $timeSlot
+        'reference'    => $reference,
+        'date'         => $date,
+        'time_slot'    => $timeSlot,
+        'booking_url'  => BASE_URL . '/appointment.php?token=' . $bookingToken
     ]);
 } catch (PDOException $e) {
     if ($pdo->inTransaction()) {

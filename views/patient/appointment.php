@@ -56,37 +56,15 @@ include VIEW_PATH . '/layouts/header.php';
       </p>
     </div>
 
-    <div class="col-lg-6">
-      <div class="clinic-card text-center mb-3">
-        <div class="text-muted text-uppercase small">Your queue position</div>
-        <div class="display-3 fw-bold"><?= htmlspecialchars($queue['position']) ?></div>
-        <div class="mb-3">patients ahead of you: <?= (int) $queue['ahead'] ?></div>
-
-        <div class="row g-2">
-          <div class="col-6">
-            <div class="border rounded p-2">
-              <div class="text-muted small">Now serving</div>
-              <div class="h5 fw-bold mb-0"><?= htmlspecialchars($queue['now_serving']) ?></div>
-            </div>
-          </div>
-          <div class="col-6">
-            <div class="border rounded p-2">
-              <div class="text-muted small">Est. wait</div>
-              <div class="h5 fw-bold mb-0"><?= htmlspecialchars($queue['est_wait']) ?></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="clinic-card d-flex justify-content-between align-items-center">
-        <span><i class="bi bi-circle-fill text-success me-2 small"></i>Dentist status</span>
-        <span class="badge rounded-pill text-bg-success"><?= htmlspecialchars($dentistStatus) ?></span>
-      </div>
-
-      <p class="text-center text-muted small mt-2 mb-0">
-        Updates automatically every few seconds
-      </p>
-    </div>
+ <div class="col-lg-6">
+  <div class="clinic-card text-center">
+    <h2 class="h5 fw-bold mb-2">Queue information</h2>
+    <p class="text-muted mb-0">
+      Your queue information will be available after you check in
+      at the clinic.
+    </p>
+  </div>
+</div>
 
   </div>
 
