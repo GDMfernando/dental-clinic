@@ -78,7 +78,7 @@ include VIEW_PATH . '/layouts/header.php';
                     name="date"
                     id="date"
                     class="form-control"
-                    value="<?= htmlspecialchars($_GET['date'] ?? date('Y-m-d')) ?>">
+                    value="<?= htmlspecialchars($selectedDate) ?>">
             </div>
 
             <!-- Session filter -->
@@ -337,7 +337,7 @@ $statusButtons = [
                         value="<?= (int)$dentistId ?>">
 
                     <input type="hidden" name="date"
-                        value="<?= htmlspecialchars($_GET['date'] ?? date('Y-m-d')) ?>">
+                        value="<?= htmlspecialchars($selectedDate) ?>">s
 
                     <input type="hidden" name="session"
                         value="<?= htmlspecialchars($session) ?>">
@@ -358,7 +358,7 @@ $statusButtons = [
                         value="<?= (int)$dentistId ?>">
 
                     <input type="hidden" name="date"
-                        value="<?= htmlspecialchars($_GET['date'] ?? date('Y-m-d')) ?>">
+                        value="<?= htmlspecialchars($selectedDate) ?>">
 
                     <input type="hidden" name="session"
                         value="<?= htmlspecialchars($session) ?>">

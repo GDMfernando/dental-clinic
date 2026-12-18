@@ -16,11 +16,13 @@ $dentists = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Read filters
 $queueDate = $_GET['date'] ?? date('Y-m-d');
+$dateObject = DateTime::createFromFormat('!Y-m-d', $queueDate);
 
-$dateObject = DateTime::createFromFormat('Y-m-d', $queueDate);
 if (!$dateObject || $dateObject->format('Y-m-d') !== $queueDate) {
     $queueDate = date('Y-m-d');
+    $dateObject = DateTime::createFromFormat('!Y-m-d', $queueDate);
 }
+$selectedDate = $queueDate;
 
 $session = strtolower($_GET['session'] ?? 'morning');
 if (!in_array($session, ['morning', 'evening'], true)) {
@@ -61,22 +63,6 @@ $queueDateLabel = $dateObject->format('D, d M Y');
 $attendanceStatus = 'not_arrived';
 
 if ($dentistId > 0) {
-    $stmt = $pdo->prepare(
-        "SELECT attendance_status
-         FROM dentist_availability
-         WHERE dentist_id = ? AND `date` = ? AND session = ?"
-    );
-    $stmt->execute([$dentistId, $queueDate, $session]);
-    $attendanceStatus = $stmt->fetchColumn() ?: 'not_arrived';
-}
-
-$queue = [];
-$queueDateLabel = $dateObject->format('D, d M Y');
-
-// Get the selected dentist's attendance status
-$attendanceStatus = 'not_arrived';
-
-if ($dentistId > 0) {
     $stmt = $pdo->prepare("
         SELECT attendance_status
         FROM dentist_availability
@@ -84,7 +70,6 @@ if ($dentistId > 0) {
           AND `date` = ?
           AND session = ?
     ");
-
     $stmt->execute([$dentistId, $queueDate, $session]);
 
     $attendanceStatus = $stmt->fetchColumn() ?: 'not_arrived';
