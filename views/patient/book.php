@@ -8,6 +8,16 @@ include VIEW_PATH . '/layouts/header.php'; ?>
   <div id="successAlert" class="alert alert-success d-none" role="alert"></div>
   <div id="errorAlert" class="alert alert-danger d-none" role="alert"></div>
 
+  <div id="otpPanel" class="clinic-card mb-4 d-none" data-verify-url="<?= BASE_URL ?>/otp_verify.php">
+  <h2 class="h5 fw-semibold">Confirm your booking</h2>
+  <p class="text-muted">Enter the 6-digit code we emailed you.</p>
+  <div class="input-group mb-2" style="max-width:360px">
+    <input type="text" id="otpCode" class="form-control" inputmode="numeric" maxlength="6" placeholder="123456">
+    <button type="button" class="btn btn-primary" id="otpConfirm">Confirm</button>
+  </div>
+  <div id="otpMsg" class="small text-danger"></div>
+</div>
+
   <form id="bookingForm" action="#" method="post" class="row g-4" novalidate
     data-book-url="<?= BASE_URL ?>/book_submit.php">
 

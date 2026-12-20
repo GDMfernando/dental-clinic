@@ -1,0 +1,52 @@
+<?php
+require_once __DIR__ . '/../config/app.php';
+require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../config/api.php';
+require_once __DIR__ . '/../config/mailer.php';
+require_once __DIR__ . '/../config/otp.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    sendJson(405, ['error' => 'Use POST.']);
+}
+$input = json_decode(file_get_contents('php://input'), true);
+if (!is_array($input)) {
+    sendJson(400, ['error' => 'Send the details as JSON.']);
+}
+
+$token = (string) ($input['token'] ?? '');
+$code  = trim((string) ($input['code'] ?? ''));
+
+if (!preg_match('/^\d{6}$/', $code)) {
+    sendJson(400, ['error' => 'Enter the 6-digit code.']);
+}
+if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
+    sendJson(404, ['error' => 'Booking not found.']);
+}
+
+$stmt = $pdo->prepare(
+    "SELECT a.appointment_id, a.status, a.booking_reference, p.email, p.full_name
+     FROM appointments a JOIN patients p ON p.patient_id = a.patient_id
+     WHERE a.booking_token = ?"
+);
+$stmt->execute([$token]);
+$appt = $stmt->fetch();
+
+if (!$appt) {
+    sendJson(404, ['error' => 'Booking not found.']);
+}
+if ($appt['status'] !== 'pending_verification') {
+    sendJson(409, ['error' => 'This booking is not waiting for confirmation.']);
+}
+if (!verifyOtp($pdo, (int) $appt['appointment_id'], 'booking', $code)) {
+    sendJson(422, ['error' => 'The code is wrong, expired or already used.']);
+}
+
+$pdo->prepare("UPDATE appointments SET status = 'booked' WHERE appointment_id = ?")
+    ->execute([$appt['appointment_id']]);
+
+$link = BASE_URL . '/appointment.php?token=' . $token;
+sendMail($appt['email'], 'Booking confirmed: ' . $appt['booking_reference'],
+    '<p>Hello ' . e($appt['full_name']) . ', your booking is confirmed.</p>'
+  . '<p><a href="http://localhost' . e($link) . '">Open your appointment page</a></p>');
+
+sendJson(200, ['status' => 'booked', 'booking_url' => $link]);

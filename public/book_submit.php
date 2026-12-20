@@ -3,6 +3,8 @@ require_once __DIR__ . '/../config/app.php';
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../config/slots.php';
 require_once __DIR__ . '/../config/api.php';
+require_once __DIR__ . '/../config/mailer.php';
+require_once __DIR__ . '/../config/otp.php';
 
 // Only POST is allowed
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -66,7 +68,7 @@ $stmt = $pdo->prepare(
     "SELECT COUNT(*) FROM appointments a
      JOIN patients p ON p.patient_id = a.patient_id
      WHERE p.email = ? AND a.appointment_date >= CURDATE()
-       AND a.status IN ('booked','checked_in')"
+       AND a.status IN ('pending_verification','booked','checked_in')"
 );
 $stmt->execute([$email]);
 if ((int) $stmt->fetchColumn() >= 2) {
@@ -111,17 +113,22 @@ try {
         $dentistId,
         $date,
         $timeSlot,
-        'booked'
+        'pending_verification'
     ]);
-
+$appointmentId = (int) $pdo->lastInsertId();
+$code = createOtp($pdo, $appointmentId, 'booking');
     $pdo->commit();
 
-    sendJson(201, [
-        'reference'    => $reference,
-        'date'         => $date,
-        'time_slot'    => $timeSlot,
-        'booking_url'  => BASE_URL . '/appointment.php?token=' . $bookingToken
-    ]);
+ sendMail($email, 'Your verification code',
+    '<p>Hello ' . e($name) . ', your code is <b>' . $code . '</b>. It expires in 10 minutes.</p>');
+
+sendJson(201, [
+    'reference'    => $reference,
+    'date'         => $date,
+    'time_slot'    => $timeSlot,
+    'status'       => 'pending_verification',
+    'verify_token' => $bookingToken
+]);
 } catch (PDOException $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();

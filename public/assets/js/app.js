@@ -12,6 +12,38 @@ if (form) {
   const errorEl = document.getElementById("errorAlert");
   let requestNumber = 0;
 
+  const otpPanel = document.getElementById("otpPanel");
+  const otpCode = document.getElementById("otpCode");
+  const otpMsg = document.getElementById("otpMsg");
+  let pendingToken = null;
+
+  document.getElementById("otpConfirm").addEventListener("click", () => {
+    otpMsg.textContent = "";
+    fetch(otpPanel.dataset.verifyUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: pendingToken, code: otpCode.value.trim() }),
+    })
+      .then((r) => r.json().then((data) => ({ ok: r.ok, data })))
+      .then((res) => {
+        if (res.ok) {
+          otpPanel.classList.add("d-none");
+          success.replaceChildren();
+          success.append("Booking confirmed. ");
+          const a = document.createElement("a");
+          a.href = res.data.booking_url;
+          a.textContent = "Open your appointment page";
+          a.className = "alert-link";
+          success.append(a);
+          success.classList.remove("d-none");
+          loadSlots();
+        } else {
+          otpMsg.textContent = res.data.error || "Could not confirm.";
+        }
+      })
+      .catch(() => (otpMsg.textContent = "Could not reach the server."));
+  });
+
   function renderSlots(times) {
     slotGrid.innerHTML = times
       .map(
@@ -126,30 +158,13 @@ if (form) {
       )
       .then((result) => {
         if (result.ok) {
-          // 201: show the booking reference and unique appointment link
-          success.replaceChildren();
-
-          success.appendChild(
-            document.createTextNode(
-              "Booking confirmed. Your reference is " +
-                result.data.reference +
-                " for " +
-                result.data.date +
-                " at " +
-                result.data.time_slot +
-                ". ",
-            ),
-          );
-
-          const appointmentLink = document.createElement("a");
-          appointmentLink.href = result.data.booking_url;
-          appointmentLink.textContent = "Open your appointment page";
-          appointmentLink.className = "alert-link";
-          appointmentLink.target = "_blank";
-          appointmentLink.rel = "noopener noreferrer";
-
-          success.appendChild(appointmentLink);
+          pendingToken = result.data.verify_token;
+          success.textContent =
+            "Booking " +
+            result.data.reference +
+            " is held for you. Enter the code we emailed you to confirm it.";
           success.classList.remove("d-none");
+          otpPanel.classList.remove("d-none");
           form.reset();
           form.classList.remove("was-validated");
         } else {

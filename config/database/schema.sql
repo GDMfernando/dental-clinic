@@ -87,3 +87,16 @@ CREATE TABLE queue_records (
   CONSTRAINT fk_queue_appt FOREIGN KEY (appointment_id)
     REFERENCES appointments(appointment_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+CREATE TABLE otp_codes (
+  otp_id         INT AUTO_INCREMENT PRIMARY KEY,
+  appointment_id INT NOT NULL,
+  purpose        ENUM('booking','cancel') NOT NULL,
+  code_hash      VARCHAR(255) NOT NULL,
+  expires_at     DATETIME NOT NULL,
+  attempts       TINYINT NOT NULL DEFAULT 0,
+  used_at        DATETIME NULL,
+  created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_otp_appt FOREIGN KEY (appointment_id)
+    REFERENCES appointments(appointment_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
