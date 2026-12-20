@@ -9,3 +9,6 @@ Thumbs.db
 # Logs and temporary files
 *.log
 /tmp/
+
+config/mail.php
+storage/*.log

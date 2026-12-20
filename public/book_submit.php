@@ -62,6 +62,17 @@ if (!$stmt->fetch()) {
     sendJson(404, ['error' => 'Dentist not found.']);
 }
 
+$stmt = $pdo->prepare(
+    "SELECT COUNT(*) FROM appointments a
+     JOIN patients p ON p.patient_id = a.patient_id
+     WHERE p.email = ? AND a.appointment_date >= CURDATE()
+       AND a.status IN ('booked','checked_in')"
+);
+$stmt->execute([$email]);
+if ((int) $stmt->fetchColumn() >= 2) {
+    sendJson(429, ['error' => 'This email already has 2 upcoming bookings.']);
+}
+
 // 3. The chosen time must still be free (409)
 $free = getFreeSlots($pdo, $date, $dentistId);
 if (!in_array($timeSlot, $free[$session] ?? [], true)) {
