@@ -1,6 +1,9 @@
 <?php
 function getFreeSlots($pdo, $date, $dentistId = 0)
 {
+    $pdo->exec("DELETE FROM appointments
+            WHERE status = 'pending_verification'
+              AND created_at < (NOW() - INTERVAL 15 MINUTE)");
     $slotsBySession = [];
     // 1. times already booked (not cancelled), trimmed to HH:MM
     $sql = "SELECT time_slot FROM appointments

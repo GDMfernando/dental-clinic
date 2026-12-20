@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../config/app.php';
 require_once __DIR__ . '/../../config/db.php';
 require_once __DIR__ . '/../../config/auth.php';
+require_once __DIR__ . '/../../config/notify.php';
 
 requireLogin(['staff', 'admin']);
 
@@ -43,7 +44,7 @@ if (
 
 try {
     $stmt = $pdo->prepare("
-        SELECT availability_id
+        SELECT availability_id, attendance_status
         FROM dentist_availability
         WHERE dentist_id = ?
           AND `date` = ?
@@ -56,7 +57,9 @@ try {
         $session
     ]);
 
-    $availabilityId = $stmt->fetchColumn();
+    $current = $stmt->fetch(PDO::FETCH_ASSOC);
+    $availabilityId = $current['availability_id'] ?? 0;
+    $oldStatus = $current['attendance_status'] ?? '';
 
     if (!$availabilityId) {
         $_SESSION['queue_message'] = 'No matching availability session found.';
@@ -73,8 +76,12 @@ try {
         ]);
 
         $_SESSION['queue_message'] = 'Dentist status saved successfully.';
+        try {
+            notifyDentistStatus($pdo, $dentistId, $date, $session, $attendanceStatus, $oldStatus);
+        } catch (Throwable $mailError) {
+            error_log('Dentist status emails failed: ' . $mailError->getMessage());
+        }
     }
-
 } catch (Throwable $e) {
     $_SESSION['queue_message'] = 'Unable to update dentist status.';
 }

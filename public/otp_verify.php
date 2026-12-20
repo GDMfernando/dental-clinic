@@ -44,9 +44,15 @@ if (!verifyOtp($pdo, (int) $appt['appointment_id'], 'booking', $code)) {
 $pdo->prepare("UPDATE appointments SET status = 'booked' WHERE appointment_id = ?")
     ->execute([$appt['appointment_id']]);
 
-$link = BASE_URL . '/appointment.php?token=' . $token;
+$file = __DIR__ . '/../config/mail.php';
+$cfg  = is_file($file) ? require $file : [];
+$base = rtrim($cfg['app_url'] ?? 'http://localhost:8080/dental-clinic/public', '/');
+$emailLink = $base . '/appointment.php?token=' . $token;
 sendMail($appt['email'], 'Booking confirmed: ' . $appt['booking_reference'],
     '<p>Hello ' . e($appt['full_name']) . ', your booking is confirmed.</p>'
-  . '<p><a href="http://localhost' . e($link) . '">Open your appointment page</a></p>');
+  . '<p><a href="' . e($emailLink) . '">Open your appointment page</a></p>');
 
-sendJson(200, ['status' => 'booked', 'booking_url' => $link]);
+sendJson(200, [
+    'status'      => 'booked',
+    'booking_url' => BASE_URL . '/appointment.php?token=' . $token
+]);

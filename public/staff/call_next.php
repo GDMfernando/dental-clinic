@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../config/app.php';
 require_once __DIR__ . '/../../config/db.php';
 require_once __DIR__ . '/../../config/auth.php';
+require_once __DIR__ . '/../../config/notify.php';
 
 requireLogin(['staff', 'admin']);
 
@@ -27,6 +28,12 @@ if (
     !in_array($session, ['morning', 'evening'], true)
 ) {
     $_SESSION['queue_message'] = 'Invalid queue details.';
+    header('Location: ' . $redirectUrl);
+    exit;
+}
+
+if ($date !== date('Y-m-d')) {
+    $_SESSION['queue_message'] = "You can only call patients from today's queue.";
     header('Location: ' . $redirectUrl);
     exit;
 }
@@ -130,6 +137,11 @@ try {
     $pdo->commit();
 
     $_SESSION['queue_message'] = 'Next patient called successfully.';
+    try {
+    notifyTurnAlerts($pdo, $dentistId, $date, $session);
+} catch (Throwable $mailError) {
+    error_log('Turn alerts failed: ' . $mailError->getMessage());
+}
 } catch (Throwable $e) {
 
     if ($pdo->inTransaction()) {

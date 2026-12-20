@@ -64,6 +64,11 @@ if (!$stmt->fetch()) {
     sendJson(404, ['error' => 'Dentist not found.']);
 }
 
+// Remove unconfirmed bookings older than 15 minutes
+$pdo->exec("DELETE FROM appointments
+            WHERE status = 'pending_verification'
+              AND created_at < (NOW() - INTERVAL 15 MINUTE)");
+
 $stmt = $pdo->prepare(
     "SELECT COUNT(*) FROM appointments a
      JOIN patients p ON p.patient_id = a.patient_id
@@ -115,20 +120,23 @@ try {
         $timeSlot,
         'pending_verification'
     ]);
-$appointmentId = (int) $pdo->lastInsertId();
-$code = createOtp($pdo, $appointmentId, 'booking');
+    $appointmentId = (int) $pdo->lastInsertId();
+    $code = createOtp($pdo, $appointmentId, 'booking');
     $pdo->commit();
 
- sendMail($email, 'Your verification code',
-    '<p>Hello ' . e($name) . ', your code is <b>' . $code . '</b>. It expires in 10 minutes.</p>');
+    sendMail(
+        $email,
+        'Your verification code',
+        '<p>Hello ' . e($name) . ', your code is <b>' . $code . '</b>. It expires in 10 minutes.</p>'
+    );
 
-sendJson(201, [
-    'reference'    => $reference,
-    'date'         => $date,
-    'time_slot'    => $timeSlot,
-    'status'       => 'pending_verification',
-    'verify_token' => $bookingToken
-]);
+    sendJson(201, [
+        'reference'    => $reference,
+        'date'         => $date,
+        'time_slot'    => $timeSlot,
+        'status'       => 'pending_verification',
+        'verify_token' => $bookingToken
+    ]);
 } catch (PDOException $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
