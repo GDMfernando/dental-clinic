@@ -13,6 +13,66 @@ include VIEW_PATH . '/layouts/header.php';
     <p class="text-muted mb-0">All booked appointments.</p>
   </div>
 
+  <form method="GET"
+    action="<?= BASE_URL ?>/staff/appointments.php"
+    class="clinic-card mb-4">
+
+    <div class="row g-3 align-items-end">
+
+      <!-- Dentist filter -->
+      <div class="col-md-3">
+        <label for="dentist_id" class="form-label">Dentist</label>
+        <select name="dentist_id" id="dentist_id" class="form-select">
+          <option value="">All dentists</option>
+          <?php foreach ($dentists as $dn): ?>
+            <option value="<?= (int) $dn['dentist_id'] ?>"
+              <?= ($_GET['dentist_id'] ?? '') == $dn['dentist_id'] ? 'selected' : '' ?>>
+              <?= htmlspecialchars($dn['full_name']) ?>
+            </option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+
+      <!-- Date filter -->
+      <div class="col-md-3">
+        <label for="date" class="form-label">Appointment date</label>
+        <input type="date" name="date" id="date" class="form-control"
+          value="<?= htmlspecialchars($_GET['date'] ?? '') ?>">
+      </div>
+
+      <!-- Status filter -->
+      <div class="col-md-2">
+        <label for="status" class="form-label">Status</label>
+        <select name="status" id="status" class="form-select">
+          <option value="">All</option>
+          <?php foreach (['pending_verification' => 'Pending', 'booked' => 'Booked', 'checked_in' => 'Checked in', 'in_consultation' => 'In consultation', 'completed' => 'Completed', 'cancelled' => 'Cancelled'] as $val => $label): ?>
+            <option value="<?= $val ?>" <?= ($_GET['status'] ?? '') === $val ? 'selected' : '' ?>>
+              <?= $label ?>
+            </option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+
+      <!-- Session filter -->
+      <div class="col-md-2">
+        <label for="session" class="form-label">Session</label>
+        <select name="session" id="session" class="form-select">
+          <option value="">All</option>
+          <option value="morning" <?= ($_GET['session'] ?? '') === 'morning' ? 'selected' : '' ?>>Morning</option>
+          <option value="evening" <?= ($_GET['session'] ?? '') === 'evening' ? 'selected' : '' ?>>Evening</option>
+        </select>
+      </div>
+
+      <!-- Apply filters -->
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-funnel"></i> Apply filters
+        </button>
+      </div>
+
+    </div>
+  </form>
+
   <div class="clinic-card p-0 overflow-hidden">
     <div class="table-responsive">
       <table class="table align-middle mb-0">
@@ -67,6 +127,8 @@ include VIEW_PATH . '/layouts/header.php';
       </table>
     </div>
   </div>
+
+  <?php render_pagination($pg); ?>
 
 </main>
 <?php include VIEW_PATH . '/layouts/footer.php'; ?>

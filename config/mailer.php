@@ -5,7 +5,7 @@ require_once __DIR__ . '/../lib/PHPMailer/SMTP.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 
-function sendMail(string $to, string $subject, string $htmlBody): bool
+function sendMail(string $to, string $subject, string $htmlBody, ?string $pdfData = null, string $pdfName = 'report.pdf'): bool
 {
     $file = __DIR__ . '/mail.php';
     $config = is_file($file) ? require $file : ['transport' => 'log'];
@@ -34,6 +34,9 @@ function sendMail(string $to, string $subject, string $htmlBody): bool
         $mail->Subject = $subject;
         $mail->Body    = $htmlBody;
         $mail->AltBody = strip_tags($htmlBody);
+        if ($pdfData !== null) {
+    $mail->addStringAttachment($pdfData, $pdfName, 'base64', 'application/pdf');
+}
         $mail->send();
         return true;
     } catch (Throwable $e) {

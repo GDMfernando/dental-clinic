@@ -37,10 +37,6 @@ if (!$stmt->fetch()) {
     sendJson(404, ['error' => 'Dentist not found.']);
 }
 
-$pdo->exec("DELETE FROM appointments
-            WHERE status = 'pending_verification'
-              AND created_at < (NOW() - INTERVAL 15 MINUTE)");
-
 // 3. Get the free times for that dentist and date (200)
 $slotsBySession = getFreeSlots($pdo, $date, $dentistId);
 $slots = $slotsBySession[$session] ?? [];

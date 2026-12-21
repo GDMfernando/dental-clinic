@@ -69,6 +69,9 @@ if (isLoggedIn()) {
                 <a class="nav-link nav-pill <?= navActive(['appointments.php']) ?>" href="<?= BASE_URL ?>/staff/appointments.php">Appointments</a>
               </li>
               <li class="nav-item">
+                <a class="nav-link nav-pill <?= navActive(['report.php']) ?>" href="<?= BASE_URL ?>/staff/report.php">Reports</a>
+              </li>
+              <li class="nav-item">
                 <a class="nav-link nav-pill <?= navActive(['queue.php']) ?>" href="<?= BASE_URL ?>/staff/queue.php">Queue</a>
               </li>
 
@@ -77,7 +80,7 @@ if (isLoggedIn()) {
                 <li class="nav-item">
                   <a class="nav-link nav-pill <?= navActive(['dentists.php', 'dentist_form.php', 'availability.php', 'availability_form.php']) ?>" href="<?= BASE_URL ?>/admin/dentists.php">Dentists</a>
                 </li>
-            
+
                 <li class="nav-item">
                   <a class="nav-link nav-pill <?= navActive(['users.php', 'add_user.php']) ?>" href="<?= BASE_URL ?>/admin/users.php">Users</a>
                 </li>
