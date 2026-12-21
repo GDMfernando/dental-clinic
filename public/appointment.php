@@ -39,7 +39,8 @@ $appointment = [
     'dentist'   => $result['dentist_name'],
     'date'      => date('d M Y', strtotime($result['appointment_date'])),
     'time'      => date('h:i A', strtotime($result['time_slot'])),
-    'status'    => ucwords(str_replace('_', ' ', $result['status']))
+    'status'    => ucwords(str_replace('_', ' ', $result['status'])),
+    'raw_status' => $result['status']
 ];
 
 $pageTitle = 'Appointment Details';

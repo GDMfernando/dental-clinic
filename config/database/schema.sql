@@ -62,9 +62,7 @@ CREATE TABLE appointments (
   dentist_id        INT NOT NULL,
   appointment_date  DATE NOT NULL,
   time_slot         TIME NOT NULL,
-  status            ENUM('booked','checked_in','in_consultation',
-                         'completed','cancelled','no_show')
-                    NOT NULL DEFAULT 'booked',
+status ENUM('pending_verification','booked','checked_in','in_consultation','completed','cancelled','no_show') NOT NULL DEFAULT 'booked',
   created_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   booked_by         INT NULL,
   CONSTRAINT fk_appt_patient FOREIGN KEY (patient_id)
@@ -73,7 +71,10 @@ CREATE TABLE appointments (
     REFERENCES dentists(dentist_id),
   CONSTRAINT fk_appt_user FOREIGN KEY (booked_by)
     REFERENCES users(user_id) ON DELETE SET NULL,
-  CONSTRAINT uq_slot UNIQUE (dentist_id, appointment_date, time_slot)
+  active_slot VARCHAR(40) GENERATED ALWAYS AS (
+  IF(status = 'cancelled', NULL, CONCAT(dentist_id, '|', appointment_date, '|', time_slot))
+) STORED,
+CONSTRAINT uq_active_slot UNIQUE (active_slot)
 ) ENGINE=InnoDB;
 
 -- 6. Queue records
@@ -82,6 +83,7 @@ CREATE TABLE queue_records (
   appointment_id INT NOT NULL UNIQUE,
   queue_number   INT NOT NULL,
   check_in_time  DATETIME NOT NULL,
+  notified_at DATETIME NULL,
   status         ENUM('waiting','called','in_consultation','completed')
                  NOT NULL DEFAULT 'waiting',
   CONSTRAINT fk_queue_appt FOREIGN KEY (appointment_id)
