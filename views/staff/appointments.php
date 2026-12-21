@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Variables supplied by public/staff/appointments.php 
  * @var array $appointments
@@ -22,26 +23,27 @@ include VIEW_PATH . '/layouts/header.php';
             <th>Date</th>
             <th>Time</th>
             <th>Status</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody>
           <?php foreach ($appointments as $row): ?>
             <?php
             if ($row['status'] == 'booked') {
-                $label = 'Booked';
-                $class = 'text-bg-secondary';
+              $label = 'Booked';
+              $class = 'text-bg-secondary';
             } elseif ($row['status'] == 'checked_in') {
-                $label = 'Checked in';
-                $class = 'text-bg-success';
+              $label = 'Checked in';
+              $class = 'text-bg-success';
             } elseif ($row['status'] == 'completed') {
-                $label = 'Completed';
-                $class = 'text-bg-dark';
+              $label = 'Completed';
+              $class = 'text-bg-dark';
             } elseif ($row['status'] == 'cancelled') {
-                $label = 'Cancelled';
-                $class = 'text-bg-danger';
+              $label = 'Cancelled';
+              $class = 'text-bg-danger';
             } else {
-                $label = 'Unknown';
-                $class = 'text-bg-light';
+              $label = 'Unknown';
+              $class = 'text-bg-light';
             }
             ?>
             <tr>
@@ -50,6 +52,15 @@ include VIEW_PATH . '/layouts/header.php';
               <td><?= htmlspecialchars($row['date']) ?></td>
               <td><?= htmlspecialchars($row['time']) ?></td>
               <td><span class="badge rounded-pill <?= $class ?>"><?= $label ?></span></td>
+              <td>
+                <?php if ($row['status'] == 'booked'): ?>
+                  <form method="post" action="<?= BASE_URL ?>/staff/appointments.php"
+                    onsubmit="return confirm('Cancel this booking?');">
+                    <input type="hidden" name="ref" value="<?= htmlspecialchars($row['ref']) ?>">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                  </form>
+                <?php endif; ?>
+              </td>
             </tr>
           <?php endforeach; ?>
         </tbody>

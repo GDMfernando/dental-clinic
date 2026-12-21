@@ -6,6 +6,18 @@ require_once __DIR__ . '/../../config/auth.php';
 // Staff and admin can open the appointments page
 requireLogin(['staff', 'admin']);
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $ref = trim($_POST['ref'] ?? '');
+    $stmt = $pdo->prepare(
+        "UPDATE appointments SET status = 'cancelled'
+         WHERE booking_reference = ? AND status = 'booked'"
+    );
+    $stmt->execute([$ref]);
+
+    header('Location: ' . BASE_URL . '/staff/appointments.php');
+    exit;
+}
+
 // Read appointments from the database 
 $stmt = $pdo->query(
     "SELECT a.booking_reference AS ref,
