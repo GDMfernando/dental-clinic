@@ -36,7 +36,7 @@ function getReportRows(PDO $pdo, string $from, string $to, int $dentistId): arra
 }
 
 // Builds the PDF and returns it as a string
-function makeReportPdf(string $title, array $rows): string
+function makeReportPdf(string $title, array $rows, array $queueCounts = []): string
 {
     $pdf = new FPDF();
     $pdf->AddPage();
@@ -53,6 +53,12 @@ function makeReportPdf(string $title, array $rows): string
     foreach ($counts as $status => $n) {
         $pdf->Cell(0, 6, ucfirst(str_replace('_', ' ', $status)) . ': ' . $n, 0, 1);
     }
+    $pdf->SetFont('Arial', 'B', 10);
+$pdf->Cell(0, 7, 'Queue activity', 0, 1);
+$pdf->SetFont('Arial', '', 10);
+foreach ($queueCounts as $status => $n) {
+    $pdf->Cell(0, 6, 'Queue ' . $status . ': ' . $n, 0, 1);
+}
     $pdf->Ln(4);
 
     // Table header
@@ -76,4 +82,17 @@ function makeReportPdf(string $title, array $rows): string
     }
 
     return $pdf->Output('S');
+}
+
+function getQueueCounts(PDO $pdo, string $from, string $to): array
+{
+    $stmt = $pdo->prepare(
+        "SELECT qr.status, COUNT(*)
+         FROM queue_records qr
+         JOIN appointments a ON a.appointment_id = qr.appointment_id
+         WHERE a.appointment_date BETWEEN ? AND ?
+         GROUP BY qr.status"
+    );
+    $stmt->execute([$from, $to]);
+    return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
 }

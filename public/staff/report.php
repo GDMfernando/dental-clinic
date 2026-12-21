@@ -19,9 +19,10 @@ $message   = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action !== '') {
     list($from, $to) = reportRange($period, $date);
     $rows  = getReportRows($pdo, $from, $to, $dentistId);
+    $queueCounts = getQueueCounts($pdo, $from, $to);
     $title = ucfirst($period) . ' report: ' . date('d.m.Y', strtotime($from))
            . ' to ' . date('d.m.Y', strtotime($to));
-    $pdf   = makeReportPdf($title, $rows);
+$pdf = makeReportPdf($title, $rows, $queueCounts);
     $file  = 'report-' . $period . '-' . $from . '.pdf';
 
     if ($action === 'download') {

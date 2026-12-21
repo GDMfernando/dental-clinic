@@ -14,16 +14,6 @@ if ($hour < 12) {
     $greeting = 'Good evening';
 }
 
-$todayTotal = 4;
-$todayDone  = 1;
-$percentDone = ($todayDone / $todayTotal) * 100;
-$nowServing = '023';
-$nextPatients = [
-    ['no' => '024', 'name' => 'Patient B', 'time' => '09:15'],
-    ['no' => '025', 'name' => 'Patient C', 'time' => '09:30'],
-    ['no' => '026', 'name' => 'Patient D', 'time' => '09:45'],
-];
-
 include VIEW_PATH . '/layouts/header.php';
 ?>
 <main class="container-xxl px-4 py-5">
@@ -65,7 +55,7 @@ include VIEW_PATH . '/layouts/header.php';
         </div>
         <div>
           <div class="text-muted small text-uppercase">Waiting</div>
-          <div class="h2 fw-bold mb-0">1</div>
+          <div class="h2 fw-bold mb-0"><?= $waiting ?></div>
         </div>
       </div>
     </div>
@@ -78,7 +68,7 @@ include VIEW_PATH . '/layouts/header.php';
         </div>
         <div>
           <div class="text-muted small text-uppercase">Dentists</div>
-          <div class="h2 fw-bold mb-0">1</div>
+          <div class="h2 fw-bold mb-0"><?= $dentistCount ?></div>
         </div>
       </div>
     </div>
@@ -91,7 +81,7 @@ include VIEW_PATH . '/layouts/header.php';
         </div>
         <div>
           <div class="text-muted small text-uppercase">Staff accounts</div>
-          <div class="h2 fw-bold mb-0">2</div>
+          <div class="h2 fw-bold mb-0"><?= $staffCount ?></div>
         </div>
       </div>
     </div>
@@ -132,7 +122,7 @@ include VIEW_PATH . '/layouts/header.php';
         <div class="progress mb-3" style="height: 14px;">
           <div class="progress-bar" style="width: <?= $percentDone ?>%; background:#0E7C86;"></div>
         </div>
-        <p class="small text-muted mb-0">Dentist status: <span class="badge text-bg-success">Available</span></p>
+        <p class="small text-muted mb-0">Dentist status: <span class="badge text-bg-<?= $dentistStatus[1] ?> fs-6 mt-1"><?= $dentistStatus[0] ?></span></p>
       </div>
     </div>
 
@@ -147,14 +137,6 @@ include VIEW_PATH . '/layouts/header.php';
         <i class="bi bi-person-badge fs-1" style="color:#0E7C86;"></i>
         <div class="fw-semibold mt-2">Dentists</div>
         <div class="text-muted small">Records and availability</div>
-      </a>
-    </div>
-
-    <div class="col-6 col-lg-3">
-      <a href="<?= BASE_URL ?>/admin/users.php" class="clinic-card d-block text-center text-decoration-none h-100">
-        <i class="bi bi-people fs-1" style="color:#0E7C86;"></i>
-        <div class="fw-semibold mt-2">Users</div>
-        <div class="text-muted small">Staff and admin accounts</div>
       </a>
     </div>
 
@@ -174,6 +156,13 @@ include VIEW_PATH . '/layouts/header.php';
       </a>
     </div>
 
+    <div class="col-6 col-lg-3">
+  <a href="<?= BASE_URL ?>/staff/report.php" class="clinic-card d-block text-center text-decoration-none h-100">
+    <i class="bi bi-file-earmark-pdf fs-1" style="color:#0E7C86;"></i>
+    <div class="fw-semibold mt-2">Reports</div>
+    <div class="text-muted small">Daily, weekly and monthly PDFs</div>
+  </a>
+</div>
   </div>
 
 </main>

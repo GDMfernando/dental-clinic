@@ -69,10 +69,10 @@ if (isLoggedIn()) {
                 <a class="nav-link nav-pill <?= navActive(['appointments.php']) ?>" href="<?= BASE_URL ?>/staff/appointments.php">Appointments</a>
               </li>
               <li class="nav-item">
-                <a class="nav-link nav-pill <?= navActive(['report.php']) ?>" href="<?= BASE_URL ?>/staff/report.php">Reports</a>
+                <a class="nav-link nav-pill <?= navActive(['queue.php']) ?>" href="<?= BASE_URL ?>/staff/queue.php">Queue</a>
               </li>
               <li class="nav-item">
-                <a class="nav-link nav-pill <?= navActive(['queue.php']) ?>" href="<?= BASE_URL ?>/staff/queue.php">Queue</a>
+                <a class="nav-link nav-pill <?= navActive(['report.php']) ?>" href="<?= BASE_URL ?>/staff/report.php">Reports</a>
               </li>
 
               <?php if ($_SESSION['role'] == 'admin'): ?>
