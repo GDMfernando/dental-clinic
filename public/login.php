@@ -17,8 +17,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($username !== '' && $password !== '') {
         $stmt = $pdo->prepare(
-            'SELECT user_id, full_name, password_hash, role
-             FROM users WHERE username = ?'
+            'SELECT user_id, full_name, password_hash, role, must_change_password
+ FROM users WHERE username = ?'
         );
         $stmt->execute([$username]);
         $user = $stmt->fetch();
@@ -30,6 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['user_id']   = $user['user_id'];
             $_SESSION['full_name'] = $user['full_name'];
             $_SESSION['role']      = $user['role'];
+            $_SESSION['must_change'] = (bool) $user['must_change_password'];
 
             if (isset($_POST['api'])) {
                 header('Content-Type: application/json');

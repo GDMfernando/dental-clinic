@@ -164,46 +164,6 @@ include VIEW_PATH . '/layouts/header.php';
               </div>
             </div>
 
-            <div class="mb-3">
-              <label class="form-label" for="password">
-                Password <span class="text-danger">*</span>
-              </label>
-              <div class="input-group has-validation">
-                <input type="password" id="password" name="password"
-                  class="form-control" required minlength="8"
-                  maxlength="100" autocomplete="new-password"
-                  placeholder="At least 8 characters">
-                <button class="btn-toggle" type="button"
-                  data-toggle-password="password"
-                  aria-label="Show password">
-                  <i class="bi bi-eye"></i>
-                </button>
-                <div class="invalid-feedback">
-                  Password must be at least 8 characters.
-                </div>
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label" for="confirm_password">
-                Confirm password <span class="text-danger">*</span>
-              </label>
-              <div class="input-group has-validation">
-                <input type="password" id="confirm_password"
-                  name="confirm_password" class="form-control"
-                  required maxlength="100" autocomplete="new-password"
-                  placeholder="Re-enter the password">
-                <button class="btn-toggle" type="button"
-                  data-toggle-password="confirm_password"
-                  aria-label="Show password">
-                  <i class="bi bi-eye"></i>
-                </button>
-                <div class="invalid-feedback">
-                  Passwords do not match.
-                </div>
-              </div>
-            </div>
-
             <div class="mb-2">
               <label class="form-label" for="role">
                 Role <span class="text-danger">*</span>
@@ -236,21 +196,6 @@ include VIEW_PATH . '/layouts/header.php';
   </div>
   <script>
     const addUserForm = document.getElementById('addUserForm');
-    const passwordInput = document.getElementById('password');
-    const confirmInput = document.getElementById('confirm_password');
-
-    // Check whether passwords match
-    function checkMatch() {
-      if (passwordInput.value === confirmInput.value) {
-        confirmInput.setCustomValidity('');
-      } else {
-        confirmInput.setCustomValidity('Passwords do not match');
-      }
-    }
-
-    passwordInput.addEventListener('input', checkMatch);
-    confirmInput.addEventListener('input', checkMatch);
-
     // Form validation
     addUserForm.addEventListener('submit', function(event) {
       checkMatch();
@@ -262,36 +207,6 @@ include VIEW_PATH . '/layouts/header.php';
 
       addUserForm.classList.add('was-validated');
     });
-
-    // Show / hide password
-    function setupToggle(button) {
-      button.addEventListener('click', function() {
-        const input = document.getElementById(
-          button.getAttribute('data-toggle-password')
-        );
-        const icon = button.querySelector('i');
-
-        if (input.type === 'password') {
-          input.type = 'text';
-          icon.className = 'bi bi-eye-slash';
-        } else {
-          input.type = 'password';
-          icon.className = 'bi bi-eye';
-        }
-      });
-    }
-
-    document.querySelectorAll('[data-toggle-password]').forEach(setupToggle);
-
-    <?php if (!empty($errors)): ?>
-      <?php if (!empty($_POST['user_id'])): ?>
-        passwordInput.required = false;
-        confirmInput.required = false;
-      <?php endif; ?>
-      bootstrap.Modal.getOrCreateInstance(
-        document.getElementById('userModal')
-      ).show();
-    <?php endif; ?>
 
     const userModalElement = document.getElementById('userModal');
 
@@ -315,11 +230,6 @@ include VIEW_PATH . '/layouts/header.php';
         document.getElementById('username').value = button.dataset.username;
         document.getElementById('email').value = button.dataset.email;
         document.getElementById('role').value = button.dataset.role;
-
-        // Password is optional when editing
-        passwordInput.required = false;
-        confirmInput.required = false;
-
       } else {
 
         // Add mode
@@ -327,9 +237,6 @@ include VIEW_PATH . '/layouts/header.php';
         document.getElementById('userSubmit').textContent = 'Create user';
 
         document.getElementById('m_user_id').value = '';
-
-        passwordInput.required = true;
-        confirmInput.required = true;
       }
     });
   </script>

@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../config/app.php';
 require_once __DIR__ . '/../../config/db.php';
 require_once __DIR__ . '/../../config/auth.php';
+require_once __DIR__ . '/../../config/mailer.php';
 
 requireLogin(['admin']);
 
@@ -78,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Password is required for Add, optional for Edit
-    if (!$isEdit || $password !== '' || $confirm !== '') {
+    if ($password !== '' || $confirm !== '') {
 
         if (strlen($password) < 8 || strlen($password) > 100) {
             $errors[] = 'Password must be 8 to 100 characters.';
@@ -106,66 +107,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($isEdit) {
 
-                if ($password !== '') {
-                    // Update with a new password
-                    $hash = password_hash($password, PASSWORD_DEFAULT);
-
-                    $stmt = $pdo->prepare(
-                        'UPDATE users
-                         SET full_name = ?, username = ?, email = ?,
-                             role = ?, password_hash = ?
-                         WHERE user_id = ?'
-                    );
-                    $stmt->execute([
-                        $old['full_name'],
-                        $old['username'],
-                        $old['email'],
-                        $old['role'],
-                        $hash,
-                        $userId
-                    ]);
-                } else {
-                    // Keep the existing password
-                    $stmt = $pdo->prepare(
-                        'UPDATE users
-                         SET full_name = ?, username = ?, email = ?, role = ?
-                         WHERE user_id = ?'
-                    );
-                    $stmt->execute([
-                        $old['full_name'],
-                        $old['username'],
-                        $old['email'],
-                        $old['role'],
-                        $userId
-                    ]);
-                }
-
-                $_SESSION['users_flash'] = 'User updated successfully.';
-
-            } else {
-
-                // Create new user
-                $hash = password_hash($password, PASSWORD_DEFAULT);
-
+                // Edit: name, username, email and role only. The password is not changed here.
                 $stmt = $pdo->prepare(
-                    'INSERT INTO users
-                     (full_name, username, password_hash, email, role)
-                     VALUES (?, ?, ?, ?, ?)'
+                    'UPDATE users
+                     SET full_name = ?, username = ?, email = ?, role = ?
+                     WHERE user_id = ?'
                 );
                 $stmt->execute([
                     $old['full_name'],
                     $old['username'],
-                    $hash,
+                    $old['email'],
+                    $old['role'],
+                    $userId
+                ]);
+
+                $_SESSION['users_flash'] = 'User updated successfully.';
+            } else {
+
+                // Create new user with a one-time password, emailed to them
+                $tempPassword = bin2hex(random_bytes(4));
+
+                $stmt = $pdo->prepare(
+                    'INSERT INTO users
+                     (full_name, username, password_hash, email, role, must_change_password)
+                     VALUES (?, ?, ?, ?, ?, 1)'
+                );
+                $stmt->execute([
+                    $old['full_name'],
+                    $old['username'],
+                    password_hash($tempPassword, PASSWORD_DEFAULT),
                     $old['email'],
                     $old['role']
                 ]);
 
-                $_SESSION['users_flash'] = 'User created successfully.';
+                $sent = sendMail(
+                    $old['email'],
+                    'Your clinic login',
+                    '<p>Hello ' . e($old['full_name']) . ', your username is <b>' . e($old['username']) . '</b>.</p>'
+                        . '<p>Temporary password: <b>' . $tempPassword . '</b></p>'
+                        . '<p>You will be asked to set your own password when you log in.</p>'
+                );
+
+                $_SESSION['users_flash'] = $sent
+                    ? 'User created. Login details were emailed to them.'
+                    : 'User created, but the email could not be sent. Check the email address.';
             }
 
             header('Location: users.php');
             exit;
-
         } catch (PDOException $e) {
 
             if ($e->getCode() === '23000') {

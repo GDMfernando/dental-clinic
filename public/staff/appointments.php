@@ -7,6 +7,11 @@ require_once VIEW_PATH . '/layouts/pagination.php';
 // Staff and admin can open the appointments page
 requireLogin(['staff', 'admin']);
 
+// Show today's appointments 
+if (!isset($_GET['date'])) {
+    $_GET['date'] = date('Y-m-d');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ref = trim($_POST['ref'] ?? '');
     $stmt = $pdo->prepare(

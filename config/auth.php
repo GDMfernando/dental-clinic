@@ -10,13 +10,19 @@ function isLoggedIn(): bool
 }
 
 // Redirects to the login page if not logged in.
-// Pass allowed roles, e.g. requireLogin(['admin']), to restrict a page.
+// Pass allowed roles
 function requireLogin(array $roles = []): void
 {
     $base = defined('BASE_URL') ? BASE_URL : '/dental-clinic/public';
 
     if (!isLoggedIn()) {
         header('Location: ' . $base . '/login.php');
+        exit;
+    }
+
+    $current = basename($_SERVER['SCRIPT_NAME']);
+    if (!empty($_SESSION['must_change']) && $current !== 'change_password.php') {
+        header('Location: ' . $base . '/change_password.php');
         exit;
     }
     if ($roles && !in_array($_SESSION['role'], $roles, true)) {

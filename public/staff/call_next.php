@@ -103,19 +103,10 @@ try {
             a.status = 'completed'
         WHERE a.dentist_id = ?
           AND a.appointment_date = ?
-          AND qr.status = 'in_consultation'
-          AND EXISTS (
-              SELECT 1
-              FROM dentist_availability da
-                            WHERE da.dentist_id = a.dentist_id
-                AND da.`date` = a.appointment_date
-                AND da.session = ?
-                AND a.time_slot >= da.start_time
-                AND a.time_slot <  da.end_time
-          )
+          AND qr.status = 'in_consultation'      
     ");
 
-    $stmt->execute([$dentistId, $date, $session]);
+   $stmt->execute([$dentistId, $date]);
 
     // Move the next patient into consultation.
     $stmt = $pdo->prepare("
