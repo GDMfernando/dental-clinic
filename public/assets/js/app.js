@@ -157,7 +157,17 @@ if (form) {
         response.json().then((data) => ({ ok: response.ok, data })),
       )
       .then((result) => {
-        if (result.ok) {
+        if (result.ok && result.data.status === "booked") {
+          // Walk-in: already booked, no code needed
+          success.textContent =
+            "Walk-in booking " +
+            result.data.reference +
+            " is saved. Check the patient in from the queue page.";
+          success.classList.remove("d-none");
+          otpPanel.classList.add("d-none");
+          form.reset();
+          form.classList.remove("was-validated");
+        } else if (result.ok) {
           pendingToken = result.data.verify_token;
           success.textContent =
             "Booking " +

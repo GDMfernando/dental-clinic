@@ -1,12 +1,13 @@
 <?php
 require_once __DIR__ . '/mailer.php';
 
-function appLink(string $token): string
+function appLink(?string $token): string
 {
     $file = __DIR__ . '/mail.php';
     $cfg = is_file($file) ? require $file : [];
-    return rtrim($cfg['app_url'] ?? 'http://localhost:8080/dental-clinic/public', '/')
-         . '/appointment.php?token=' . $token;
+    $base = rtrim($cfg['app_url'] ?? 'http://localhost:8080/dental-clinic/public', '/')
+          . '/appointment.php';
+    return $token ? $base . '?token=' . $token : $base;
 }
 
 // Emails waiting patients who have 3 or fewer people ahead. Each person only once.

@@ -98,7 +98,6 @@ include VIEW_PATH . '/layouts/header.php'; ?>
             maxlength="12" pattern="(\d{9}[VvXx]|\d{12})">
           <div class="invalid-feedback">Enter a valid NIC: 9 digits plus V or X, or 12 digits.</div>
         </div>
-
         <button class="btn btn-primary btn-confirm w-100 mb-3" type="submit">Confirm booking</button>
 
         <p class="mb-0 text-muted small">

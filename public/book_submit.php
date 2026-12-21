@@ -5,6 +5,7 @@ require_once __DIR__ . '/../config/slots.php';
 require_once __DIR__ . '/../config/api.php';
 require_once __DIR__ . '/../config/mailer.php';
 require_once __DIR__ . '/../config/otp.php';
+require_once __DIR__ . '/../config/auth.php';
 
 // Only POST is allowed
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -26,6 +27,9 @@ $name      = trim($input['name'] ?? '');
 $phone     = trim($input['phone'] ?? '');
 $email     = trim($input['email'] ?? '');
 $nic       = trim($input['nic'] ?? '');
+
+// Walk-in: 
+$isWalkin = isLoggedIn() && in_array($_SESSION['role'], ['staff', 'admin'], true);
 
 // 1. Validate the input (400), with the same rules as the form
 if ($dentistId <= 0) {
@@ -118,24 +122,28 @@ try {
         $dentistId,
         $date,
         $timeSlot,
-        'pending_verification'
+        $isWalkin ? 'booked' : 'pending_verification'
     ]);
     $appointmentId = (int) $pdo->lastInsertId();
-    $code = createOtp($pdo, $appointmentId, 'booking');
+        if (!$isWalkin) {
+        $code = createOtp($pdo, $appointmentId, 'booking');
+    }
     $pdo->commit();
 
-    sendMail(
-        $email,
-        'Your verification code',
-        '<p>Hello ' . e($name) . ', your code is <b>' . $code . '</b>. It expires in 10 minutes.</p>'
-    );
+    if (!$isWalkin) {
+        sendMail(
+            $email,
+            'Your verification code',
+            '<p>Hello ' . e($name) . ', your code is <b>' . $code . '</b>. It expires in 10 minutes.</p>'
+        );
+    }
 
     sendJson(201, [
         'reference'    => $reference,
         'date'         => $date,
         'time_slot'    => $timeSlot,
-        'status'       => 'pending_verification',
-        'verify_token' => $bookingToken
+        'status'       => $isWalkin ? 'booked' : 'pending_verification',
+        'verify_token' => $isWalkin ? null : $bookingToken
     ]);
 } catch (PDOException $e) {
     if ($pdo->inTransaction()) {

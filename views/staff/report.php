@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Variables supplied by public/staff/report.php
  * @var array  $dentists
@@ -36,8 +37,7 @@ include VIEW_PATH . '/layouts/header.php';
             <div class="col-md-3">
                 <label for="date" class="form-label">Date</label>
                 <input type="date" name="date" id="date" class="form-control"
-                       value="<?= htmlspecialchars($date) ?>" required>
-                <div class="form-text">Weekly uses the week of this date. Monthly uses its month.</div>
+                    value="<?= htmlspecialchars($date) ?>" required>
             </div>
 
             <!-- Dentist -->
@@ -52,47 +52,71 @@ include VIEW_PATH . '/layouts/header.php';
                         </option>
                     <?php endforeach; ?>
                 </select>
-                <div class="form-text">Choose one dentist to email their report.</div>
             </div>
 
             <!-- Actions -->
             <div class="col-md-4 d-flex gap-2">
                 <button type="submit" name="action" value="download"
-                        class="btn btn-outline-primary flex-fill">
+                    class="btn btn-outline-primary flex-fill">
                     <i class="bi bi-download"></i> Download PDF
                 </button>
                 <button type="submit" name="action" value="email" id="emailBtn"
-                        class="btn btn-primary flex-fill">
-                    <i class="bi bi-envelope"></i> Email to dentist
+                    class="btn btn-primary flex-fill"
+                    <?= $dentistId === 0 ? 'disabled' : '' ?>>
+                    <i class="bi bi-envelope me-1"></i> Email to dentist
                 </button>
             </div>
 
         </div>
     </form>
+    <p class="text-muted small mb-4">
+        Weekly uses the week of the chosen date, and monthly uses its month. Email goes to one dentist only.
+    </p>
 
-    <!-- Help cards -->
-    <div class="row g-4">
-        <div class="col-lg-8">
-            <div class="clinic-card">
-                <h2 class="h5 fw-bold">What the report includes</h2>
+    <!-- Report information -->
+    <div class="row g-3">
+
+        <div class="col-12 col-lg-7">
+            <div class="clinic-card h-100">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-file-earmark-pdf text-primary fs-4"></i>
+                    <h2 class="h5 fw-bold mb-0">Report contents</h2>
+                </div>
+
+                <p class="text-muted mb-3">
+                    The generated report includes appointment records
+                    for the selected period.
+                </p>
+
+                <ul class="text-muted mb-0 ps-3">
+                    <li class="mb-2">Appointment date and time</li>
+                    <li class="mb-2">Appointment reference and patient</li>
+                    <li class="mb-2">Dentist and appointment status</li>
+                    <li>Total appointments and status summary</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <div class="clinic-card h-100">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-envelope-check text-primary fs-4"></i>
+                    <h2 class="h5 fw-bold mb-0">Email reports</h2>
+                </div>
+
                 <p class="text-muted mb-2">
-                    Every appointment in the chosen period, with date, time, reference, patient, dentist and status.
+                    Select an individual dentist to send their report
+                    directly to their registered email address.
                 </p>
-                <p class="text-muted mb-0">
-                    The top of the PDF shows the total number of appointments and a count for each status.
-                </p>
-            </div>
-        </div>
-        <div class="col-lg-4">
-            <div class="clinic-card">
-                <h2 class="h5 fw-bold">Before you email</h2>
-                <p class="text-muted mb-0">
-                    The dentist must have an email address saved. If the email fails, the message will say so.
-                </p>
-            </div>
-        </div>
-    </div>
 
+                <p class="text-muted small mb-0">
+                    Make sure the dentist's email address is saved
+                    in the system.
+                </p>
+            </div>
+        </div>
+
+    </div>
 </main>
 
 <script>

@@ -66,6 +66,15 @@
 }
 .btn-confirm { padding: .8rem 1rem; font-size: 1.1rem; }
 
+.btn-primary:disabled,
+.btn-primary.disabled {
+  --bs-btn-disabled-color: #4a4a4a;
+  --bs-btn-disabled-bg: #c9c9c9;
+  --bs-btn-disabled-border-color: #c9c9c9;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
 /* Outline buttons (Edit, Apply, Availability) */
 .btn-outline-primary {
   --bs-btn-color: var(--clinic-teal);
