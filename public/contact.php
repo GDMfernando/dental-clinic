@@ -1,15 +1,14 @@
 <?php
 require_once __DIR__ . '/../config/app.php';
 
-// PLACEHOLDER details: replace with the real clinic information.
 $clinic = [
     'name'    => 'Dental Clinic',
-    'address' => '[Clinic address]',
-    'phone'   => '[Phone number]',
-    'email'   => '[Clinic email]',
+    'address' => '42 Galle Road, Colombo 03, Sri Lanka',
+    'phone'   => '011 234 5678',
+    'email'   => 'info@dentalclinic.example',
     'hours'   => [
-        'Morning session' => '[e.g. 09:00 - 12:00]',
-        'Evening session' => '[e.g. 16:00 - 19:00]',
+        'Morning session' => '09:00 - 12:00',
+        'Evening session' => '16:00 - 19:00',
     ],
 ];
 

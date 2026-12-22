@@ -11,7 +11,8 @@ CREATE TABLE users (
   username      VARCHAR(50)  NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   email         VARCHAR(255) NOT NULL UNIQUE,
-  role          ENUM('admin','staff') NOT NULL DEFAULT 'staff'
+  role          ENUM('admin','staff') NOT NULL DEFAULT 'staff',
+  must_change_password TINYINT(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB;
 
 -- 2. Patients (guests, no login)

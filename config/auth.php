@@ -9,10 +9,22 @@ function isLoggedIn(): bool
     return isset($_SESSION['user_id']);
 }
 
+// Ends the session after 30 minutes without activity
+function checkSessionTimeout(): void
+{
+    if (isset($_SESSION['last_activity']) && time() - $_SESSION['last_activity'] > 30 * 60) {
+        session_unset();
+        session_destroy();
+        session_start();
+    }
+    $_SESSION['last_activity'] = time();
+}
+
 // Redirects to the login page if not logged in.
 // Pass allowed roles
 function requireLogin(array $roles = []): void
 {
+    checkSessionTimeout();
     $base = defined('BASE_URL') ? BASE_URL : '/dental-clinic/public';
 
     if (!isLoggedIn()) {

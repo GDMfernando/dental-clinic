@@ -198,7 +198,6 @@ include VIEW_PATH . '/layouts/header.php';
     const addUserForm = document.getElementById('addUserForm');
     // Form validation
     addUserForm.addEventListener('submit', function(event) {
-      checkMatch();
 
       if (!addUserForm.checkValidity()) {
         event.preventDefault();

@@ -110,10 +110,10 @@ try {
     // Generate a secure token for the patient's appointment link
     $bookingToken = bin2hex(random_bytes(32));
 
-    $stmt = $pdo->prepare(
+      $stmt = $pdo->prepare(
         'INSERT INTO appointments
-     (booking_reference, booking_token, patient_id, dentist_id, appointment_date, time_slot, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?)'
+     (booking_reference, booking_token, patient_id, dentist_id, appointment_date, time_slot, status, booked_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
     );
     $stmt->execute([
         $reference,
@@ -122,7 +122,8 @@ try {
         $dentistId,
         $date,
         $timeSlot,
-        $isWalkin ? 'booked' : 'pending_verification'
+        $isWalkin ? 'booked' : 'pending_verification',
+        $isWalkin ? (int) $_SESSION['user_id'] : null
     ]);
     $appointmentId = (int) $pdo->lastInsertId();
         if (!$isWalkin) {
