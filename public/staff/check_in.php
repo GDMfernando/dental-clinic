@@ -63,7 +63,7 @@ try {
 
         // Lock the availability record to avoid duplicate queue numbers.
 $stmt = $pdo->prepare(
-    "SELECT availability_id, session
+    "SELECT availability_id, session,
      FLOOR((TIME_TO_SEC(?) - TIME_TO_SEC(start_time)) / (slot_duration * 60)) + 1 AS slot_no
      FROM dentist_availability
      WHERE dentist_id = ?

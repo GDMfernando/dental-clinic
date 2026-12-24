@@ -147,7 +147,7 @@ include VIEW_PATH . '/layouts/header.php';
         add('p', 'mb-0 fw-semibold', 'It is your turn. Please go in to the dentist.');
       } else if (q.position !== null) {
         // One layout for both booked and checked-in patients
-        add('div', 'text-muted', q.is_estimate ? 'Your queue number' : 'Your queue number');
+        add('div', 'text-muted', 'Your queue number');
         add('div', 'display-4 fw-bold', '#' + q.position);
         add('p', 'mb-0', 'Patients ahead of you: ' + q.patients_ahead + (q.is_estimate ? ' (estimated)' : ''));
         if (q.now_serving !== null) add('p', 'text-muted small mb-0', 'Now serving #' + q.now_serving);
