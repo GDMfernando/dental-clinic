@@ -82,7 +82,7 @@ if ($row['session'] !== null && ($checkedIn || $row['appt_status'] === 'booked')
              JOIN appointments a2 ON a2.appointment_id = q.appointment_id
              $join $where AND q.status = 'waiting' AND a2.time_slot < ?"
         );
-        $stmt->execute(array_merge($args, [$row['queue_number']]));
+        $stmt->execute(array_merge($args, [$row['time_slot']]));
         $out['patients_ahead'] = (int) $stmt->fetchColumn();
     } else {
         // Estimate: earlier time slots that are still active

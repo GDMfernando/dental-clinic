@@ -18,8 +18,8 @@ include VIEW_PATH . '/layouts/header.php'; ?>
   <div id="otpMsg" class="small text-danger"></div>
 </div>
 
-  <form id="bookingForm" action="#" method="post" class="row g-4" novalidate
-    data-book-url="<?= BASE_URL ?>/book_submit.php">
+  <form id="bookingForm" action="#" method="post" class="row g-4" novalidate 
+    data-book-url="<?= BASE_URL ?>/book_submit.php"  data-walkin="<?= in_array($_SESSION['role'] ?? '', ['staff', 'admin'], true) ? '1' : '0' ?>">
 
     <!-- Left card: date and slot -->
     <div class="col-lg-6">
