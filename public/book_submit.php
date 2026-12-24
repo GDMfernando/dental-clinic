@@ -42,6 +42,14 @@ if (!$d || $d->format('Y-m-d') !== $date || $date < date('Y-m-d')) {
 if ($session !== 'morning' && $session !== 'evening') {
     sendJson(400, ['error' => 'session must be morning or evening.']);
 }
+// Walk-in with no slot chosen: take the next free slot in this session
+if ($isWalkin && $timeSlot === '') {
+    $free = getFreeSlots($pdo, $date, $dentistId);
+    $timeSlot = $free[$session][0] ?? '';
+    if ($timeSlot === '') {
+        sendJson(409, ['error' => 'No free slot in this session. Please book another date.']);
+    }
+}
 if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $timeSlot)) {
     sendJson(400, ['error' => 'time_slot must be HH:MM.']);
 }

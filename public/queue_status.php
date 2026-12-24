@@ -80,7 +80,7 @@ if ($row['session'] !== null && ($checkedIn || $row['appt_status'] === 'booked')
             "SELECT COUNT(*)
              FROM queue_records q
              JOIN appointments a2 ON a2.appointment_id = q.appointment_id
-             $join $where AND q.status = 'waiting' AND q.queue_number < ?"
+             $join $where AND q.status = 'waiting' AND a2.time_slot < ?"
         );
         $stmt->execute(array_merge($args, [$row['queue_number']]));
         $out['patients_ahead'] = (int) $stmt->fetchColumn();

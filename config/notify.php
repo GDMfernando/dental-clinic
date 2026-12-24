@@ -24,7 +24,7 @@ function notifyTurnAlerts(PDO $pdo, int $dentistId, string $date, string $sessio
                        WHERE da.dentist_id = a.dentist_id AND da.`date` = a.appointment_date
                          AND da.session = ? AND a.time_slot >= da.start_time
                          AND a.time_slot < da.end_time)
-         ORDER BY qr.queue_number ASC"
+         ORDER BY a.time_slot ASC, qr.check_in_time ASC"
     );
     $stmt->execute([$dentistId, $date, $session]);
 

@@ -117,7 +117,8 @@ if (form) {
     success.classList.add("d-none");
     errorEl.classList.add("d-none");
 
-    const slotOk = slotSelected();
+    const isWalkin = form.dataset.walkin === "1";
+    const slotOk = isWalkin || slotSelected();
     slotError.classList.toggle("d-none", slotOk);
     form.classList.add("was-validated");
 
@@ -133,7 +134,7 @@ if (form) {
       dentist_id: Number(dentistId),
       date: dateEl.value,
       session: sessionEl.value,
-      time_slot: form.querySelector('input[name="slot"]:checked').value,
+      time_slot: isWalkin ? "" : form.querySelector('input[name="slot"]:checked').value,
       name: document.getElementById("name").value.trim(),
       phone: document.getElementById("phone").value.trim(),
       email: document.getElementById("email").value.trim(),

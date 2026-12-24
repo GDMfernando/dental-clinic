@@ -76,7 +76,7 @@ try {
                 AND a.time_slot >= da.start_time
                 AND a.time_slot <  da.end_time
           )
-        ORDER BY qr.queue_number ASC
+        ORDER BY a.time_slot ASC, qr.check_in_time ASC
         LIMIT 1
         FOR UPDATE
     ");
