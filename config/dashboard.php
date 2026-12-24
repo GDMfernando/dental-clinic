@@ -31,7 +31,7 @@ function getDashboardData(PDO $pdo): array
                            JOIN appointments a ON a.appointment_id = qr.appointment_id
                            JOIN patients p ON p.patient_id = a.patient_id
                            WHERE a.appointment_date = ? AND qr.status = 'waiting'
-                           ORDER BY qr.queue_number LIMIT 3");
+                           ORDER BY a.time_slot LIMIT 3");
     $next->execute([$today]);
     $nextRows = $next->fetchAll(PDO::FETCH_ASSOC);
 

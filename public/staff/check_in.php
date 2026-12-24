@@ -64,6 +64,7 @@ try {
         // Lock the availability record to avoid duplicate queue numbers.
 $stmt = $pdo->prepare(
     "SELECT availability_id, session
+     FLOOR((TIME_TO_SEC(?) - TIME_TO_SEC(start_time)) / (slot_duration * 60)) + 1 AS slot_no
      FROM dentist_availability
      WHERE dentist_id = ?
        AND `date` = ?
@@ -72,6 +73,7 @@ $stmt = $pdo->prepare(
      FOR UPDATE"
 );
         $stmt->execute([
+            $appointment['time_slot'],
     $appointment['dentist_id'],
     $appointment['appointment_date'],
     $appointment['time_slot'],
@@ -83,31 +85,7 @@ if (!$availability) {
     continue;
 }
 
-$apptSession = $availability['session'];
-        // Get the next queue number for this dentist, date and session.
-        $stmt = $pdo->prepare(
-            "SELECT COALESCE(MAX(qr.queue_number), 0) + 1
-             FROM queue_records qr
-             JOIN appointments a ON a.appointment_id = qr.appointment_id
-             WHERE a.dentist_id = ?
-               AND a.appointment_date = ?
-               AND EXISTS (
-                   SELECT 1
-                   FROM dentist_availability da
-                                      WHERE da.dentist_id = a.dentist_id
-                     AND da.`date` = a.appointment_date
-                     AND da.session = ?
-                     AND a.time_slot >= da.start_time
-                     AND a.time_slot <  da.end_time
-               )"
-        );
-      $stmt->execute([
-    $appointment['dentist_id'],
-    $appointment['appointment_date'],
-    $apptSession
-]);
-
-        $queueNumber = (int)$stmt->fetchColumn();
+       $queueNumber = (int) $availability['slot_no'];
 
         // Add the patient to the waiting queue.
         $stmt = $pdo->prepare(

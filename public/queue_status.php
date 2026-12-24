@@ -16,7 +16,8 @@ if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
 $stmt = $pdo->prepare(
     "SELECT a.dentist_id, a.appointment_date, a.time_slot, a.status AS appt_status,
             qr.queue_number, qr.status AS queue_status,
-            da.session, da.attendance_status
+            da.session, da.attendance_status,
+FLOOR((TIME_TO_SEC(a.time_slot) - TIME_TO_SEC(da.start_time)) / (da.slot_duration * 60)) + 1 AS slot_no
      FROM appointments a
      LEFT JOIN queue_records qr ON qr.appointment_id = a.appointment_id
      LEFT JOIN dentist_availability da
@@ -93,7 +94,7 @@ if ($row['session'] !== null && ($checkedIn || $row['appt_status'] === 'booked')
         );
         $stmt->execute(array_merge($args, [$row['time_slot']]));
         $out['patients_ahead'] = (int) $stmt->fetchColumn();
-        $out['position']       = $out['patients_ahead'] + 1;
+        $out['position'] = (int) $row['slot_no'];
         $out['is_estimate']    = true;
     }
 }

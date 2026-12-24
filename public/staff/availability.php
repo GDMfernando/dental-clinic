@@ -11,6 +11,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
     $dentistId = (int) ($_POST['dentist_id'] ?? 0);
     $id = (int) $_POST['delete_id'];
 
+    // Do not delete a session that has checked-in patients
+    $stmt = $pdo->prepare(
+        'SELECT COUNT(*) FROM queue_records q
+     JOIN appointments a ON a.appointment_id = q.appointment_id
+     JOIN dentist_availability da ON da.dentist_id = a.dentist_id
+          AND da.`date` = a.appointment_date
+          AND a.time_slot >= da.start_time AND a.time_slot < da.end_time
+     WHERE da.availability_id = ?'
+    );
+    $stmt->execute([$id]);
+
+    if ($stmt->fetchColumn() > 0) {
+        $_SESSION['flash'] = ['type' => 'danger', 'msg' => 'Patients have checked in, so this session cannot be deleted.'];
+        header('Location: availability.php?dentist_id=' . $dentistId);
+        exit;
+    }
     try {
         $stmt = $pdo->prepare('DELETE FROM dentist_availability 
         WHERE availability_id = ? AND dentist_id = ?');
@@ -51,7 +67,7 @@ $stmt = $pdo->prepare(
     'SELECT availability_id, `date`, session, start_time, end_time, slot_duration, status
      FROM dentist_availability
      WHERE dentist_id = ?
-     ORDER BY `date`, start_time'
+     ORDER BY `date` DESC, start_time ASC'
 );
 $stmt->execute([$dentistId]);
 $rows = $stmt->fetchAll();

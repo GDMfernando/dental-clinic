@@ -66,6 +66,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Choose a valid status.';
     }
 
+    // Do not edit a session that has checked-in patients
+if ($editId > 0) {
+    $stmt = $pdo->prepare(
+        'SELECT COUNT(*) FROM queue_records q
+         JOIN appointments a ON a.appointment_id = q.appointment_id
+         JOIN dentist_availability da ON da.dentist_id = a.dentist_id
+              AND da.`date` = a.appointment_date
+              AND a.time_slot >= da.start_time AND a.time_slot < da.end_time
+         WHERE da.availability_id = ?'
+    );
+    $stmt->execute([$editId]);
+
+    if ($stmt->fetchColumn() > 0) {
+        $errors[] = 'Patients have checked in, so this session cannot be edited.';
+    }
+}
+
     if (!$errors) {
         try {
             if ($editId > 0) {

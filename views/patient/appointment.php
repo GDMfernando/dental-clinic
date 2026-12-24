@@ -147,11 +147,11 @@ include VIEW_PATH . '/layouts/header.php';
         add('p', 'mb-0 fw-semibold', 'It is your turn. Please go in to the dentist.');
       } else if (q.position !== null) {
         // One layout for both booked and checked-in patients
-        add('div', 'text-muted', q.is_estimate ? 'Estimated position' : 'Your queue number');
+        add('div', 'text-muted', q.is_estimate ? 'Your queue number' : 'Your queue number');
         add('div', 'display-4 fw-bold', '#' + q.position);
         add('p', 'mb-0', 'Patients ahead of you: ' + q.patients_ahead + (q.is_estimate ? ' (estimated)' : ''));
         if (q.now_serving !== null) add('p', 'text-muted small mb-0', 'Now serving #' + q.now_serving);
-        if (q.is_estimate) add('p', 'text-muted small mt-2 mb-0', 'This is an estimate. Your final queue number is confirmed when you check in at the clinic.');
+        if (q.is_estimate) add('p', 'text-muted small mt-2 mb-0', 'Patients ahead is an estimate until you check in.');
       } else {
         add('p', 'text-muted mb-0', 'Queue information is not available for this appointment.');
       }
