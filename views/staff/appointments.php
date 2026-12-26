@@ -101,6 +101,15 @@ include VIEW_PATH . '/layouts/header.php';
             } elseif ($row['status'] == 'cancelled') {
               $label = 'Cancelled';
               $class = 'text-bg-danger';
+            } elseif ($row['status'] == 'in_consultation') {
+              $label = 'In consultation';
+              $class = 'text-bg-primary';
+            } elseif ($row['status'] == 'pending_verification') {
+              $label = 'Pending';
+              $class = 'text-bg-warning';
+            } elseif ($row['status'] == 'no_show') {
+              $label = 'No show';
+              $class = 'text-bg-danger';
             } else {
               $label = 'Unknown';
               $class = 'text-bg-light';

@@ -40,10 +40,22 @@ if (!$stmt->fetch()) {
 // 3. Get the free times for that dentist and date (200)
 $slotsBySession = getFreeSlots($pdo, $date, $dentistId);
 $slots = $slotsBySession[$session] ?? [];
+// Booked times for this dentist, date and session (cancelled ones are free again)
+$stmt = $pdo->prepare(
+    "SELECT DISTINCT TIME_FORMAT(a.time_slot, '%H:%i')
+     FROM appointments a
+     JOIN dentist_availability da
+       ON da.dentist_id = a.dentist_id AND da.`date` = a.appointment_date
+      AND da.session = ? AND a.time_slot >= da.start_time AND a.time_slot < da.end_time
+     WHERE a.dentist_id = ? AND a.appointment_date = ? AND a.status <> 'cancelled'"
+);
+$stmt->execute([$session, $dentistId, $date]);
+$booked = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
 sendJson(200, [
     'dentist_id' => $dentistId,
     'date'       => $date,
     'session'    => $session,
+    'booked' => $booked,
     'slots'      => $slots
 ]);

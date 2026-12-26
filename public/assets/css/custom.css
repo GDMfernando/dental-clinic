@@ -126,6 +126,12 @@
   text-decoration: line-through; cursor: not-allowed;
 }
 
+.slot-booked {
+  opacity: 0.4;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
 /* Legend */
 .legend-box { display: inline-block; width: 14px; height: 14px; border-radius: 2px; vertical-align: -2px; margin-right: .4rem; }
 .legend-available { border: 1.5px solid #3a3f44; background: #fff; }

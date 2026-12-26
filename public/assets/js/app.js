@@ -44,12 +44,17 @@ if (form) {
       .catch(() => (otpMsg.textContent = "Could not reach the server."));
   });
 
-  function renderSlots(times) {
-    slotGrid.innerHTML = times
+  function renderSlots(free, booked) {
+    const all = [
+      ...free.map((t) => ({ t: t, taken: false })),
+      ...booked.map((t) => ({ t: t, taken: true })),
+    ].sort((a, b) => a.t.localeCompare(b.t));
+
+    slotGrid.innerHTML = all
       .map(
-        (t, i) =>
-          `<input type="radio" class="btn-check" name="slot" id="slot${i}" value="${t}">
-       <label class="slot-label" for="slot${i}">${t}</label>`,
+        (s, i) =>
+          `<input type="radio" class="btn-check" name="slot" id="slot${i}" value="${s.t}"${s.taken ? " disabled" : ""}>
+       <label class="slot-label${s.taken ? " slot-booked" : ""}" for="slot${i}">${s.t}</label>`,
       )
       .join("");
     slotError.classList.add("d-none");
@@ -84,18 +89,18 @@ if (form) {
         response.json().then((data) => ({ ok: response.ok, data })),
       )
       .then((result) => {
-        if (thisRequest !== requestNumber) return; // an older reply, ignore it
+        if (thisRequest !== requestNumber) return;
         if (!result.ok) {
           slotMsg.textContent =
             result.data.error || "Could not load the times.";
           return;
         }
-        if (result.data.slots.length === 0) {
+        if (result.data.slots.length === 0 && result.data.booked.length === 0) {
           slotMsg.textContent = "No times available for this session.";
           return;
         }
         slotMsg.textContent = "";
-        renderSlots(result.data.slots);
+        renderSlots(result.data.slots, result.data.booked);
       })
       .catch(() => {
         if (thisRequest !== requestNumber) return;
@@ -134,7 +139,9 @@ if (form) {
       dentist_id: Number(dentistId),
       date: dateEl.value,
       session: sessionEl.value,
-      time_slot: isWalkin ? "" : form.querySelector('input[name="slot"]:checked').value,
+      time_slot: isWalkin
+        ? ""
+        : form.querySelector('input[name="slot"]:checked').value,
       name: document.getElementById("name").value.trim(),
       phone: document.getElementById("phone").value.trim(),
       email: document.getElementById("email").value.trim(),
